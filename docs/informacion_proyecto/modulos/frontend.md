@@ -1,0 +1,44 @@
+# Módulo frontend
+
+## Responsabilidad
+
+Interfaz web en Vue 3 (en catalán) para el administrador y para el público.
+
+## Especificación
+
+Rutas (Vue Router 4):
+
+- `/` → redirige a `/challenges`.
+- `/challenges` → listado de retos con filtro por hashtag (público).
+- `/challenges/new` → formulario crear reto (solo admin; requiere token).
+- `/challenges/:challengeId` → ranking del reto (público).
+- `/companies` → búsqueda de empresas por nombre (público).
+- `/login` → login del admin; si no hay admin todavía, formulario de registro inicial.
+
+Partes:
+
+- Stores Pinia: `auth` (token y usuario en `localStorage`), `challenges`, `companies`.
+- `src/services/api.js`: wrapper de `fetch` con `VITE_API_URL`, `Authorization: Bearer` y manejo común de errores `{ error: { code, message } }`.
+- Los botones "Crear reto" y "Buscar" solo se muestran con sesión de admin.
+- Todos los textos y errores visibles en catalán.
+
+## API
+
+Consume los endpoints de `auth`, `materials`, `challenges` y `companies` (ver cada módulo).
+
+## Datos
+
+`localStorage`: token JWT y email del admin.
+
+## Flujo
+
+1. El admin entra, crea el reto y pulsa "Buscar".
+2. El público filtra retos, ve el ranking y busca empresas.
+
+## Permisos
+
+Las rutas de admin se protegen en el router con la store `auth`; la seguridad real está en el backend.
+
+## Estado actual
+
+No implementado.
