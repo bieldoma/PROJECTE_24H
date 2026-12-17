@@ -1,5 +1,6 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const MIN_PASSWORD_LENGTH = 8;
 
 //=====================
 // VALIDACIÓN MANUAL
@@ -7,6 +8,10 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isValidEmail(value) {
   return typeof value === 'string' && EMAIL_PATTERN.test(value);
+}
+
+export function isValidPassword(value) {
+  return typeof value === 'string' && value.length >= MIN_PASSWORD_LENGTH;
 }
 
 export function isNonEmptyText(value) {
