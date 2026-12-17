@@ -8,11 +8,15 @@ const repositoryRoot = resolve(currentDirectory, '..');
 
 export default defineConfig({
   root: repositoryRoot,
+  // LOS TESTS ESTÁN EN LA RAÍZ: sus imports bare se resuelven desde frontend/node_modules.
+  resolve: {
+    alias: {
+      '@vue/test-utils': resolve(currentDirectory, 'node_modules/@vue/test-utils'),
+    },
+  },
   plugins: [vue()],
   test: {
     environment: 'jsdom',
     include: ['tests/T*.spec.js'],
-    // SIN TESTS TODAVÍA: el tester crea los archivos de la tarea en su commit.
-    passWithNoTests: true,
   },
 });

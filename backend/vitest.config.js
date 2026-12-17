@@ -7,10 +7,14 @@ const repositoryRoot = resolve(currentDirectory, '..');
 
 export default defineConfig({
   root: repositoryRoot,
+  // LOS TESTS ESTÁN EN LA RAÍZ: sus imports bare se resuelven desde backend/node_modules.
+  resolve: {
+    alias: {
+      supertest: resolve(currentDirectory, 'node_modules/supertest'),
+    },
+  },
   test: {
     environment: 'node',
     include: ['tests/T*.test.js'],
-    // SIN TESTS TODAVÍA: el tester crea los archivos de la tarea en su commit.
-    passWithNoTests: true,
   },
 });
