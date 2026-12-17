@@ -83,22 +83,22 @@ T013 no lleva test automatizado: se valida con `docker compose config` y arranqu
 
 En las tareas de código el orquestador encarga implementador (código y commit), tester (tests y commit) y revisor. La columna Subagente indica el responsable principal.
 
-| ID | Descripción | Subagente | Spec | Criterio de aceptación |
-| --- | --- | --- | --- | --- |
-| T001 | Andamiaje backend/frontend, ESLint 9 + Prettier, Vitest, compose dev, `.env.example`, `.gitignore` y CI. | implementador (tester + revisor) | [001](specs/001_andamiaje-ci-compose-dev.md) | Lint y tests en verde; CI verde; `docker compose up` levanta backend 3000 y frontend 5173 con recarga. |
-| T002 | Configuración por entorno, JSON store, repositorios y datos iniciales. | implementador (tester + revisor) | [002](specs/002_config-repos-json.md) | Los repos leen/escriben JSON en `DATA_DIR`; tests usan carpeta temporal; `data/` inicial creado. |
-| T003 | Módulo backend `materials`. | implementador (tester + revisor) | [003](specs/003_materials.md) | `GET /api/materials` público devuelve la lista de `materials.json`. |
-| T004 | Módulo backend `auth`. | implementador (tester + revisor) | [004](specs/004_auth.md) | Registro único, login JWT 24h, `/me`, middleware admin y errores 400/401/409. |
-| T005 | Módulo backend `companies`. | implementador (tester + revisor) | [005](specs/005_companies.md) | Listado con `q`, orden por nombre, detalle por id y 404. |
-| T006 | Módulo backend `youtube`. | implementador (tester + revisor) | [006](specs/006_youtube.md) | Búsqueda mockeable con límites de YouTube, `isShort`, sin duplicados, `lastSearchAt`, 502 y 500. |
-| T007 | Módulo backend `challenges`. | implementador (tester + revisor) | [007](specs/007_challenges.md) | Crear/listar/detalle/búsqueda/ranking con validaciones, JWT admin y ranking agregado. |
-| T008 | Frontend base, `api.js`, router, store auth y login/registro. | implementador (tester + revisor) | [008](specs/008_frontend-base-auth.md) | Rutas y guard admin; login/registro funcionan; textos y errores en catalán. |
-| T009 | Vista listado de retos con filtro. | implementador (tester + revisor) | [009](specs/009_frontend-listado-retos.md) | Lista, filtro por hashtag, enlace a ranking y botón Crear repte solo admin. |
-| T010 | Vista crear reto. | implementador (tester + revisor) | [010](specs/010_frontend-crear-reto.md) | Formulario con material desde API, validación visible y redirección al ranking. |
-| T011 | Vista ranking de reto y botón Cercar. | implementador (tester + revisor) | [011](specs/011_frontend-ranking.md) | Ranking visible; admin busca en YouTube y refresca ranking; errores catalanes. |
-| T012 | Vista empresas. | implementador (tester + revisor) | [012](specs/012_frontend-empresas.md) | Búsqueda por nombre y listado de empresas con textos catalanes. |
-| T013 | Docker de producción con Nginx. | implementador (revisor) | [013](specs/013_docker-produccion.md) | `docker-compose.prod.yml` válido; Nginx sirve SPA y proxy `/api`; `data/` como volumen. |
-| T014 | Tests E2E de integración con Playwright MCP. | tester (revisor) | [014](specs/014_e2e-flujo-principal.md) | Flujo principal verde contra 5173/3000 con datos temporales y sin YouTube real. |
+| ID | Descripción | Subagente | Spec | Criterio de aceptación | Estado |
+| --- | --- | --- | --- | --- | --- |
+| T001 | Andamiaje backend/frontend, ESLint 9 + Prettier, Vitest, compose dev, `.env.example`, `.gitignore` y CI. | implementador (tester + revisor) | [001](specs/001_andamiaje-ci-compose-dev.md) | Lint y tests en verde; CI verde; `docker compose up` levanta backend 3000 y frontend 5173 con recarga. | hecha |
+| T002 | Configuración por entorno, JSON store, repositorios y datos iniciales. | implementador (tester + revisor) | [002](specs/002_config-repos-json.md) | Los repos leen/escriben JSON en `DATA_DIR`; tests usan carpeta temporal; `data/` inicial creado. | pendiente |
+| T003 | Módulo backend `materials`. | implementador (tester + revisor) | [003](specs/003_materials.md) | `GET /api/materials` público devuelve la lista de `materials.json`. | pendiente |
+| T004 | Módulo backend `auth`. | implementador (tester + revisor) | [004](specs/004_auth.md) | Registro único, login JWT 24h, `/me`, middleware admin y errores 400/401/409. | pendiente |
+| T005 | Módulo backend `companies`. | implementador (tester + revisor) | [005](specs/005_companies.md) | Listado con `q`, orden por nombre, detalle por id y 404. | pendiente |
+| T006 | Módulo backend `youtube`. | implementador (tester + revisor) | [006](specs/006_youtube.md) | Búsqueda mockeable con límites de YouTube, `isShort`, sin duplicados, `lastSearchAt`, 502 y 500. | pendiente |
+| T007 | Módulo backend `challenges`. | implementador (tester + revisor) | [007](specs/007_challenges.md) | Crear/listar/detalle/búsqueda/ranking con validaciones, JWT admin y ranking agregado. | pendiente |
+| T008 | Frontend base, `api.js`, router, store auth y login/registro. | implementador (tester + revisor) | [008](specs/008_frontend-base-auth.md) | Rutas y guard admin; login/registro funcionan; textos y errores en catalán. | pendiente |
+| T009 | Vista listado de retos con filtro. | implementador (tester + revisor) | [009](specs/009_frontend-listado-retos.md) | Lista, filtro por hashtag, enlace a ranking y botón Crear repte solo admin. | pendiente |
+| T010 | Vista crear reto. | implementador (tester + revisor) | [010](specs/010_frontend-crear-reto.md) | Formulario con material desde API, validación visible y redirección al ranking. | pendiente |
+| T011 | Vista ranking de reto y botón Cercar. | implementador (tester + revisor) | [011](specs/011_frontend-ranking.md) | Ranking visible; admin busca en YouTube y refresca ranking; errores catalanes. | pendiente |
+| T012 | Vista empresas. | implementador (tester + revisor) | [012](specs/012_frontend-empresas.md) | Búsqueda por nombre y listado de empresas con textos catalanes. | pendiente |
+| T013 | Docker de producción con Nginx. | implementador (revisor) | [013](specs/013_docker-produccion.md) | `docker-compose.prod.yml` válido; Nginx sirve SPA y proxy `/api`; `data/` como volumen. | pendiente |
+| T014 | Tests E2E de integración con Playwright MCP. | tester (revisor) | [014](specs/014_e2e-flujo-principal.md) | Flujo principal verde contra 5173/3000 con datos temporales y sin YouTube real. | pendiente |
 
 ## Modelos por rol
 
