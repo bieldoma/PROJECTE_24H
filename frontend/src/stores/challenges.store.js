@@ -6,6 +6,9 @@ export const useChallengesStore = defineStore('challenges', {
     return {
       challenges: [],
       materials: [],
+      currentChallenge: null,
+      ranking: [],
+      searchResult: null,
       loading: false,
       error: '',
     };
@@ -44,6 +47,39 @@ export const useChallengesStore = defineStore('challenges', {
         method: 'POST',
         body: challengeData,
       });
+    },
+
+    async fetchChallenge(challengeId) {
+      this.error = '';
+
+      try {
+        const encodedId = encodeURIComponent(challengeId);
+        this.currentChallenge = await apiFetch(`/challenges/${encodedId}`);
+      } catch (error) {
+        this.error = error.message;
+        this.currentChallenge = null;
+      }
+    },
+
+    async fetchRanking(challengeId) {
+      this.error = '';
+
+      try {
+        const encodedId = encodeURIComponent(challengeId);
+        const ranking = await apiFetch(`/challenges/${encodedId}/ranking`);
+        this.ranking = ranking ?? [];
+      } catch (error) {
+        this.error = error.message;
+        this.ranking = [];
+      }
+    },
+
+    async searchChallenge(challengeId) {
+      const encodedId = encodeURIComponent(challengeId);
+      this.searchResult = await apiFetch(`/challenges/${encodedId}/search`, {
+        method: 'POST',
+      });
+      return this.searchResult;
     },
   },
 });
