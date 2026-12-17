@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { errorHandler } from './config/error-handler.js';
 import { getFrontendUrl, getPort } from './config/env.js';
 import { HttpError } from './config/http-error.js';
+import { materialsRouter } from './modules/materials/materials.route.js';
 
 //=====================
 // APLICACIÓN
@@ -15,6 +16,7 @@ export function createApp() {
 
   app.use(express.json({ limit: '1mb' }));
   app.use(cors({ origin: getFrontendUrl() }));
+  app.use('/api', materialsRouter);
 
   app.use(function handleNotFound(req, res, next) {
     next(new HttpError(404, 'NOT_FOUND', 'Route not found'));
