@@ -95,7 +95,7 @@ En las tareas de código el orquestador encarga implementador (código y commit)
 | T008 | Frontend base, `api.js`, router, store auth y login/registro. | implementador (tester + revisor) | [008](specs/008_frontend-base-auth.md) | Rutas y guard admin; login/registro funcionan; textos y errores en catalán. | hecha |
 | T009 | Vista listado de retos con filtro. | implementador (tester + revisor) | [009](specs/009_frontend-listado-retos.md) | Lista, filtro por hashtag, enlace a ranking y botón Crear repte solo admin. | hecha |
 | T010 | Vista crear reto. | implementador (tester + revisor) | [010](specs/010_frontend-crear-reto.md) | Formulario con material desde API, validación visible y redirección al ranking. | hecha |
-| T011 | Vista ranking de reto y botón Cercar. | implementador (tester + revisor) | [011](specs/011_frontend-ranking.md) | Ranking visible; admin busca en YouTube y refresca ranking; errores catalanes. | pendiente |
+| T011 | Vista ranking de reto y botón Cercar. | implementador (tester + revisor) | [011](specs/011_frontend-ranking.md) | Ranking visible; admin busca en YouTube y refresca ranking; errores catalanes. | hecha |
 | T012 | Vista empresas. | implementador (tester + revisor) | [012](specs/012_frontend-empresas.md) | Búsqueda por nombre y listado de empresas con textos catalanes. | pendiente |
 | T013 | Docker de producción con Nginx. | implementador (revisor) | [013](specs/013_docker-produccion.md) | `docker-compose.prod.yml` válido; Nginx sirve SPA y proxy `/api`; `data/` como volumen. | pendiente |
 | T014 | Tests E2E de integración con Playwright MCP. | tester (revisor) | [014](specs/014_e2e-flujo-principal.md) | Flujo principal verde contra 5173/3000 con datos temporales y sin YouTube real. | pendiente |
