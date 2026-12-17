@@ -91,7 +91,7 @@ En las tareas de código el orquestador encarga implementador (código y commit)
 | T004 | Módulo backend `auth`. | implementador (tester + revisor) | [004](specs/004_auth.md) | Registro único, login JWT 24h, `/me`, middleware admin y errores 400/401/409. | hecha |
 | T005 | Módulo backend `companies`. | implementador (tester + revisor) | [005](specs/005_companies.md) | Listado con `q`, orden por nombre, detalle por id y 404. | hecha |
 | T006 | Módulo backend `youtube`. | implementador (tester + revisor) | [006](specs/006_youtube.md) | Búsqueda mockeable con límites de YouTube, `isShort`, sin duplicados, `lastSearchAt`, 502 y 500. | hecha |
-| T007 | Módulo backend `challenges`. | implementador (tester + revisor) | [007](specs/007_challenges.md) | Crear/listar/detalle/búsqueda/ranking con validaciones, JWT admin y ranking agregado. | pendiente |
+| T007 | Módulo backend `challenges`. | implementador (tester + revisor) | [007](specs/007_challenges.md) | Crear/listar/detalle/búsqueda/ranking con validaciones, JWT admin y ranking agregado. | hecha |
 | T008 | Frontend base, `api.js`, router, store auth y login/registro. | implementador (tester + revisor) | [008](specs/008_frontend-base-auth.md) | Rutas y guard admin; login/registro funcionan; textos y errores en catalán. | pendiente |
 | T009 | Vista listado de retos con filtro. | implementador (tester + revisor) | [009](specs/009_frontend-listado-retos.md) | Lista, filtro por hashtag, enlace a ranking y botón Crear repte solo admin. | pendiente |
 | T010 | Vista crear reto. | implementador (tester + revisor) | [010](specs/010_frontend-crear-reto.md) | Formulario con material desde API, validación visible y redirección al ranking. | pendiente |
