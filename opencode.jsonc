@@ -1,0 +1,84 @@
+﻿{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "-y", "@playwright/mcp@latest"],
+        "disabled": false
+      },
+      "atlassian": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v2/mcp",
+        "disabled": true
+      },
+      "blender": {
+        "type": "local",
+        "command": ["C:\\Users\\bield\\.local\\bin\\blender-mcp.exe"],
+        "disabled": true
+      },
+      "browsermcp": {
+        "type": "local",
+        "command": ["npx", "-y", "@browsermcp/mcp@latest"],
+        "disabled": true
+      },
+      "comfy-cloud": {
+        "type": "remote",
+        "url": "https://cloud.comfy.org/mcp",
+        "disabled": true
+      },
+      "docker": {
+        "type": "local",
+        "command": ["node", "C:\\Users\\bield\\.config\\opencode\\docker-mcp-gateway.cjs"],
+        "disabled": true
+      },
+      "hugging-face": {
+        "type": "remote",
+        "url": "https://huggingface.co/mcp",
+        "disabled": true
+      },
+      "mt5-terminal": {
+        "type": "remote",
+        "url": "http://127.0.0.1:22346/mcp",
+        "disabled": true
+      },
+      "sculta": {
+        "type": "local",
+        "command": ["cmd", "/c", "C:\\AI-Tools\\Sculta\\target\\release\\sculta-mcp.exe"],
+        "disabled": true
+      },
+      "taiga": {
+        "type": "local",
+        "command": ["npx", "-y", "@illodev/taiga-mcp"],
+        "disabled": true
+      },
+      "unity": {
+        "type": "local",
+        "command": ["C:\\Users\\bield\\.unity\\relay\\relay_win.exe", "--mcp"],
+        "disabled": true
+      }
+    }
+  },
+  "permissions": [
+    { "action": "shell", "resource": "git commit*", "effect": "deny" },
+    { "action": "shell", "resource": "git push*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
+    { "action": "shell", "resource": "git checkout -- *", "effect": "deny" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    {
+      "action": "shell",
+      "resource": "git push* origin main*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push* origin dev*",
+      "effect": "deny"
+    },
+    { "action": "shell", "resource": "git merge*", "effect": "deny" },
+    { "action": "shell", "resource": "git rebase*", "effect": "deny" },
+    { "action": "shell", "resource": "git stash*", "effect": "deny" },
+    { "action": "shell", "resource": "git branch -D*", "effect": "deny" },
+    { "action": "shell", "resource": "gh pr merge*--admin*", "effect": "deny" }
+  ]
+}
