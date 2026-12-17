@@ -6,6 +6,7 @@ import { errorHandler } from './config/error-handler.js';
 import { getFrontendUrl, getPort } from './config/env.js';
 import { HttpError } from './config/http-error.js';
 import { authRouter } from './modules/auth/auth.route.js';
+import { challengesRouter } from './modules/challenges/challenges.route.js';
 import { companiesRouter } from './modules/companies/companies.route.js';
 import { materialsRouter } from './modules/materials/materials.route.js';
 
@@ -21,6 +22,7 @@ export function createApp() {
   app.use('/api', authRouter);
   app.use('/api', materialsRouter);
   app.use('/api', companiesRouter);
+  app.use('/api', challengesRouter);
 
   app.use(function handleNotFound(req, res, next) {
     next(new HttpError(404, 'NOT_FOUND', 'Route not found'));

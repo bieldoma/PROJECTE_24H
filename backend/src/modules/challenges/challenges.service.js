@@ -1,0 +1,170 @@
+import { randomUUID } from 'node:crypto';
+import { HttpError } from '../../config/http-error.js';
+import { isValidDate } from '../../config/validation.js';
+import { findCompanyById } from '../companies/companies.repo.js';
+import { listMaterials } from '../materials/materials.repo.js';
+import { listVideosByChallenge } from '../youtube/videos.repo.js';
+import { searchForChallenge } from '../youtube/youtube.service.js';
+import { createChallenge, findChallengeById, listChallenges } from './challenges.repo.js';
+
+//=====================
+// SERVICIO DE RETOS
+//=====================
+
+export function createChallengeRecord(body, createdBy) {
+  const hashtag = normalizeHashtag(body.hashtag);
+  if (hashtag === null) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid hashtag');
+  }
+
+  const { endDate, material } = body;
+  if (!isValidDate(endDate)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid endDate');
+  }
+
+  // YYYY-MM-DD se compara como texto: mantiene el orden cronológico en UTC.
+  const today = new Date().toISOString().slice(0, 10);
+  if (endDate < today) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid endDate');
+  }
+
+  if (!listMaterials().includes(material)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid material');
+  }
+
+  const challenge = {
+    challengeId: randomUUID(),
+    hashtag,
+    endDate: `${endDate}T23:59:59.999Z`,
+    material,
+    createdBy,
+    createdAt: new Date().toISOString(),
+    lastSearchAt: null,
+  };
+
+  createChallenge(challenge);
+
+  return challenge;
+}
+
+export function getChallenges(hashtagFilter) {
+  const challenges = listChallenges();
+  const normalizedFilter = normalizeHashtag(hashtagFilter);
+
+  let filteredChallenges = challenges;
+  if (normalizedFilter !== null) {
+    filteredChallenges = challenges.filter(function matchesHashtag(challenge) {
+      return challenge.hashtag === normalizedFilter;
+    });
+  }
+
+  return filteredChallenges.sort(function compareByCreatedAt(first, second) {
+    return second.createdAt.localeCompare(first.createdAt);
+  });
+}
+
+export function getChallengeById(challengeId) {
+  const challenge = findChallengeById(challengeId);
+
+  if (challenge === null) {
+    throw new HttpError(404, 'NOT_FOUND', 'Challenge not found');
+  }
+
+  return challenge;
+}
+
+export async function searchChallenge(challengeId) {
+  const challenge = getChallengeById(challengeId);
+
+  return searchForChallenge(challenge);
+}
+
+export function getRanking(challengeId) {
+  getChallengeById(challengeId);
+
+  const videos = listVideosByChallenge(challengeId);
+  const entriesByCompany = new Map();
+
+  for (const video of videos) {
+    const companyId = video.companyId;
+    let entry = entriesByCompany.get(companyId);
+
+    if (entry === undefined) {
+      const company = findCompanyById(companyId);
+      entry = {
+        companyId,
+        name: company?.name ?? '',
+        handle: company?.handle ?? '',
+        thumbnailUrl: company?.thumbnailUrl ?? '',
+        totalViews: 0,
+        totalLikes: 0,
+        videoCount: 0,
+      };
+      entriesByCompany.set(companyId, entry);
+    }
+
+    entry.totalViews += readCount(video.views);
+    entry.totalLikes += readCount(video.likes);
+    entry.videoCount += 1;
+  }
+
+  const entries = [...entriesByCompany.values()];
+  entries.sort(compareRanking);
+
+  return entries.map(function addPosition(entry, index) {
+    return {
+      position: index + 1,
+      companyId: entry.companyId,
+      name: entry.name,
+      handle: entry.handle,
+      thumbnailUrl: entry.thumbnailUrl,
+      totalViews: entry.totalViews,
+      totalLikes: entry.totalLikes,
+      videoCount: entry.videoCount,
+    };
+  });
+}
+
+//=====================
+// FUNCIONES AUXILIARES
+//=====================
+
+// Devuelve null cuando el valor no puede ser un hashtag válido.
+function normalizeHashtag(hashtag) {
+  if (typeof hashtag !== 'string') {
+    return null;
+  }
+
+  const normalized = hashtag.trim().toLowerCase();
+  if (normalized === '' || normalized.includes(' ')) {
+    return null;
+  }
+
+  if (normalized.startsWith('#')) {
+    return normalized;
+  }
+
+  return `#${normalized}`;
+}
+
+function readCount(value) {
+  const count = Number(value);
+
+  if (Number.isFinite(count)) {
+    return count;
+  }
+
+  return 0;
+}
+
+function compareRanking(first, second) {
+  if (first.totalViews !== second.totalViews) {
+    return second.totalViews - first.totalViews;
+  }
+
+  if (first.totalLikes !== second.totalLikes) {
+    return second.totalLikes - first.totalLikes;
+  }
+
+  return first.name.localeCompare(second.name);
+}
