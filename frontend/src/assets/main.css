@@ -1,0 +1,53 @@
+/*=====================
+  ESTILS BASE
+=====================*/
+
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1b1b1b;
+  background-color: #f7f7f7;
+}
+
+body {
+  margin: 0;
+}
+
+.app-header {
+  background-color: #1b3a4b;
+}
+
+.app-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.app-header a,
+.app-header button {
+  color: #fff;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.auth-view form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 24rem;
+  margin-bottom: 1.5rem;
+}
+
+.error-message {
+  color: #a11212;
+}
+
+@media (max-width: 30rem) {
+  main {
+    padding: 0.75rem;
+  }
+}

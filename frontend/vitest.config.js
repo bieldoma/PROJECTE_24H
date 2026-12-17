@@ -12,6 +12,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@vue/test-utils': resolve(currentDirectory, 'node_modules/@vue/test-utils'),
+      pinia: resolve(currentDirectory, 'node_modules/pinia'),
+      vue: resolve(currentDirectory, 'node_modules/vue'),
+      'vue-router': resolve(currentDirectory, 'node_modules/vue-router'),
     },
   },
   plugins: [vue()],
