@@ -2,6 +2,9 @@ import cors from 'cors';
 import express from 'express';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { errorHandler } from './config/error-handler.js';
+import { getFrontendUrl, getPort } from './config/env.js';
+import { HttpError } from './config/http-error.js';
 
 //=====================
 // APLICACIÓN
@@ -11,16 +14,13 @@ export function createApp() {
   const app = express();
 
   app.use(express.json({ limit: '1mb' }));
-  app.use(cors({ origin: process.env.FRONTEND_URL ?? 'http://localhost:5173' }));
+  app.use(cors({ origin: getFrontendUrl() }));
 
-  app.use(function handleNotFound(req, res) {
-    res.status(404).json({
-      error: {
-        code: 'NOT_FOUND',
-        message: 'Route not found',
-      },
-    });
+  app.use(function handleNotFound(req, res, next) {
+    next(new HttpError(404, 'NOT_FOUND', 'Route not found'));
   });
+
+  app.use(errorHandler);
 
   return app;
 }
@@ -37,7 +37,7 @@ function isEntryPoint() {
 
 // SOLO SE ESCUCHA AL EJECUTAR DIRECTAMENTE: los tests importan createApp sin abrir puerto.
 if (isEntryPoint()) {
-  const port = Number(process.env.PORT) || 3000;
+  const port = getPort();
 
   createApp().listen(port, function onListening() {
     console.info(`API listening on port ${port}`);
