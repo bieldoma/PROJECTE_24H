@@ -5,6 +5,7 @@ export const useChallengesStore = defineStore('challenges', {
   state() {
     return {
       challenges: [],
+      materials: [],
       loading: false,
       error: '',
     };
@@ -25,6 +26,24 @@ export const useChallengesStore = defineStore('challenges', {
       } finally {
         this.loading = false;
       }
+    },
+
+    async fetchMaterials() {
+      this.error = '';
+
+      try {
+        this.materials = await apiFetch('/materials');
+      } catch (error) {
+        this.error = error.message;
+        this.materials = [];
+      }
+    },
+
+    async createChallenge(challengeData) {
+      return apiFetch('/challenges', {
+        method: 'POST',
+        body: challengeData,
+      });
     },
   },
 });
