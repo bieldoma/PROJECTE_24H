@@ -200,7 +200,7 @@ describe('T006 youtube service', function describeYoutubeService() {
     expect(result).toEqual({ videosFound: 1, newVideos: 1, newCompanies: 1 });
   });
 
-  it('T006-filtra vídeos con publishedAt anterior a challenge.createdAt', async function filtersOlderVideos() {
+  it('T006-incluye vídeos con publishedAt anterior a challenge.createdAt', async function includesOlderVideos() {
     freezeNow();
     const challenge = useChallenge();
     const fetchImpl = stubYouTubeFetch({
@@ -219,12 +219,13 @@ describe('T006 youtube service', function describeYoutubeService() {
 
     const result = await searchForChallenge(challenge);
 
-    expect(result).toEqual({ videosFound: 2, newVideos: 2, newCompanies: 1 });
+    expect(result).toEqual({ videosFound: 3, newVideos: 3, newCompanies: 1 });
     expect(listVideos().map(function videoId(video) { return video.videoId; })).toEqual([
+      'video-old',
       'video-same',
       'video-new',
     ]);
-    expect(findRequest(fetchImpl, 'videos').params.id).toBe('video-same,video-new');
+    expect(findRequest(fetchImpl, 'videos').params.id).toBe('video-old,video-same,video-new');
   });
 
   it('T006-deduplica videoId antes de consultar videos.list', async function deduplicatesVideoIds() {
@@ -459,7 +460,7 @@ describe('T006 youtube service', function describeYoutubeService() {
     expect(listVideos()).toEqual([]);
   });
 
-  it('T006-todos los vídeos anteriores a createdAt devuelven ceros sin pedir detalles', async function handlesAllFiltered() {
+  it('T006-todos los vídeos anteriores a createdAt se guardan y piden detalles', async function handlesAllOlderVideos() {
     freezeNow();
     const challenge = useChallenge();
     const fetchImpl = stubYouTubeFetch({
@@ -467,13 +468,25 @@ describe('T006 youtube service', function describeYoutubeService() {
         createSearchItem({ videoId: 'video-old', publishedAt: '2026-12-01T00:00:00.000Z' }),
         createSearchItem({ videoId: 'video-no-date', publishedAt: '' }),
       ],
-      videoItems: [createVideoItem({ videoId: 'video-old', publishedAt: '2026-12-01T00:00:00.000Z' })],
+      videoItems: [
+        createVideoItem({ videoId: 'video-old', publishedAt: '2026-12-01T00:00:00.000Z' }),
+        createVideoItem({ videoId: 'video-no-date', publishedAt: '' }),
+      ],
+      channelItems: [createChannelItem({ channelId: 'UC-default' })],
     });
 
     const result = await searchForChallenge(challenge);
 
-    expect(result).toEqual({ videosFound: 0, newVideos: 0, newCompanies: 0 });
-    expect(fetchImpl.requests).toHaveLength(1);
+    expect(result).toEqual({ videosFound: 2, newVideos: 2, newCompanies: 1 });
+    expect(fetchImpl.requests.map(function resource(request) { return request.resource; })).toEqual([
+      'search',
+      'videos',
+      'channels',
+    ]);
+    expect(listVideos().map(function videoId(video) { return video.videoId; })).toEqual([
+      'video-old',
+      'video-no-date',
+    ]);
     expect(challenge.lastSearchAt).toBe(NOW);
     expect(findChallengeById(CHALLENGE_ID).lastSearchAt).toBe(NOW);
   });

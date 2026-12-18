@@ -22,8 +22,8 @@ export async function searchForChallenge(challenge) {
   const client = new YouTubeClient({ apiKey });
   const fetchedAt = new Date().toISOString();
   const searchItems = await client.searchVideos(challenge.hashtag);
-  const relevantVideos = filterByCreationDate(searchItems, challenge.createdAt);
-  const uniqueVideos = deduplicateVideos(relevantVideos);
+  // SIN FILTRO DE FECHA: el reto debe mostrar también los vídeos ya publicados con el hashtag.
+  const uniqueVideos = deduplicateVideos(searchItems);
 
   if (uniqueVideos.length === 0) {
     updateChallengeSearchTime(challenge, fetchedAt);
@@ -82,15 +82,6 @@ function readVideoId(item) {
 
 function readChannelId(channel) {
   return channel?.id ?? channel?.channelId ?? '';
-}
-
-function filterByCreationDate(searchItems, createdAt) {
-  const creationTime = new Date(createdAt).getTime();
-
-  return searchItems.filter(function isNewEnough(item) {
-    const publishedTime = new Date(item?.snippet?.publishedAt).getTime();
-    return Number.isFinite(publishedTime) && publishedTime >= creationTime;
-  });
 }
 
 function deduplicateVideos(searchItems) {
