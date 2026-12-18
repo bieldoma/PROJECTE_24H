@@ -184,7 +184,7 @@ describe('T011 vista ranking del reto', function describeRankingView() {
     expect(challengeCalls).toBe(1);
     expect(rankingCalls).toBe(1);
 
-    await wrapper.find('button').trigger('click');
+    await wrapper.find('.ranking-search-btn').trigger('click');
     await flushPromises();
     await flushPromises();
 
@@ -239,11 +239,109 @@ describe('T011 vista ranking del reto', function describeRankingView() {
 
     const { wrapper } = await mountRankingView();
 
-    await wrapper.find('button').trigger('click');
+    await wrapper.find('.ranking-search-btn').trigger('click');
     await flushPromises();
 
     expect(wrapper.find('[role="alert"]').text()).toBe('S’ha produït un error. Torna-ho a provar.');
     expect(wrapper.text()).not.toContain('YouTube API error');
+  });
+
+  it('T011-les targetes del podi i les files de la taula naveguen a l’empresa amb origen', async function navigatesToCompany() {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async function mockFetch(url) {
+        if (apiPath(url) === '/challenges/ch1') {
+          return jsonResponse(challenge);
+        }
+        if (apiPath(url) === '/challenges/ch1/ranking') {
+          return jsonResponse(ranking);
+        }
+        return jsonResponse({}, 404);
+      }),
+    );
+
+    const { wrapper, router: memoryRouter } = await mountRankingView();
+
+    expect(wrapper.find('.ranking-hero__dosis').exists()).toBe(false);
+    const podiumLinks = wrapper.findAll('.ranking-podium__card');
+    expect(podiumLinks).toHaveLength(2);
+    expect(podiumLinks[0].attributes('href')).toBe('/companies/co1?from=challenge&challengeId=ch1');
+    await podiumLinks[1].trigger('click');
+    await flushPromises();
+    expect(memoryRouter.currentRoute.value.fullPath).toBe(
+      '/companies/co2?from=challenge&challengeId=ch1',
+    );
+
+    await memoryRouter.push('/challenges/ch1');
+    await flushPromises();
+    const rows = wrapper.findAll('tbody tr');
+    expect(rows[0].attributes('tabindex')).toBe('0');
+    await rows[0].trigger('click');
+    await flushPromises();
+    expect(memoryRouter.currentRoute.value.fullPath).toBe(
+      '/companies/co1?from=challenge&challengeId=ch1',
+    );
+  });
+
+  it('T011-Eliminar repte només es mostra amb sessió admin i borra des del hero', async function deletesChallengeFromHero() {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async function mockFetch(url) {
+        if (apiPath(url) === '/challenges/ch1') {
+          return jsonResponse(challenge);
+        }
+        if (apiPath(url) === '/challenges/ch1/ranking') {
+          return jsonResponse([]);
+        }
+        return jsonResponse({}, 404);
+      }),
+    );
+
+    const { wrapper: publicWrapper } = await mountRankingView();
+    expect(
+      publicWrapper
+        .findAll('button')
+        .find(function findDelete(button) {
+          return button.text().trim() === 'Eliminar repte';
+        }),
+    ).toBeUndefined();
+
+    localStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-admin');
+    const fetchMock = vi.fn(async function mockFetch(url, options) {
+      const path = apiPath(url);
+      if (path === '/challenges/ch1' && options?.method === 'DELETE') {
+        return jsonResponse(null, 204);
+      }
+      if (path === '/challenges/ch1') {
+        return jsonResponse(challenge);
+      }
+      if (path === '/challenges/ch1/ranking') {
+        return jsonResponse([]);
+      }
+      return jsonResponse({}, 404);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const { wrapper, router: memoryRouter } = await mountRankingView();
+
+    const deleteButton = wrapper.find('.ranking-hero__delete');
+    expect(deleteButton.exists()).toBe(true);
+    expect(deleteButton.text()).toBe('Eliminar repte');
+    await deleteButton.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('.app-modal').exists()).toBe(true);
+    await wrapper.find('.challenge-delete-modal__confirm').trigger('click');
+    await flushPromises();
+    await flushPromises();
+
+    const deleteCall = fetchMock.mock.calls.find(function findDelete(call) {
+      return call[1]?.method === 'DELETE';
+    });
+    expect(deleteCall).toBeDefined();
+    expect(apiPath(deleteCall[0])).toBe('/challenges/ch1');
+    expect(deleteCall[1].headers.Authorization).toBe('Bearer jwt-admin');
+    expect(wrapper.find('.app-modal').exists()).toBe(false);
+    expect(memoryRouter.currentRoute.value.fullPath).toBe('/challenges');
   });
 
   it('T011-error de xarxa es mostra en català', async function showsNetworkError() {

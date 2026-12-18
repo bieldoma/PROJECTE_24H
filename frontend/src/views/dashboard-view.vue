@@ -16,6 +16,15 @@ function formatEndDate(endDate) {
 
   return endDate.slice(0, 10);
 }
+
+function formatShortDate(endDate) {
+  const isoDate = formatEndDate(endDate);
+  const parts = isoDate.split('-');
+  if (parts.length !== 3) {
+    return isoDate;
+  }
+  return `${parts[2]}/${parts[1]}/${parts[0].slice(2)}`;
+}
 </script>
 
 <template>
@@ -53,9 +62,16 @@ function formatEndDate(endDate) {
           class="dashboard-active-card"
           :to="`/challenges/${challenge.challengeId}/videos`"
         >
-          <span class="dashboard-active-card__hashtag">{{ challenge.hashtag }}</span>
+          <div class="dashboard-active-card__header">
+            <span class="ds-badge ds-badge--mint dashboard-active-card__material">
+              {{ challenge.material }}
+            </span>
+            <span class="dashboard-active-card__edition">12-24H</span>
+          </div>
+          <h3 class="dashboard-active-card__hashtag">{{ challenge.hashtag }}</h3>
           <span class="dashboard-active-card__meta">
-            Material: {{ challenge.material }} · Data límit: {{ formatEndDate(challenge.endDate) }}
+            <span class="icon icon--16" data-icon="calendar_today" aria-hidden="true"></span>
+            <span>Data límit: {{ formatShortDate(challenge.endDate) }}</span>
           </span>
         </RouterLink>
       </div>

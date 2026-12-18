@@ -167,16 +167,17 @@ describe('T007 vista dashboard', function describeDashboardView() {
     expect(activeCards[0].element.tagName).toBe('A');
     expect(activeCards[0].attributes('href')).toBe('/challenges/ch3/videos');
     expect(activeCards[0].find('.dashboard-active-card__hashtag').text()).toBe('#vidre');
-    expect(activeCards[0].find('.dashboard-active-card__meta').text()).toContain('Material: vidre');
+    expect(activeCards[0].find('.dashboard-active-card__material').text()).toBe('vidre');
     expect(activeCards[0].find('.dashboard-active-card__meta').text()).toContain(
-      'Data límit: 2027-01-31',
+      'Data límit: 31/01/27',
     );
+    expect(activeCards[0].find('.dashboard-active-card__meta').text()).not.toContain('Material:');
     expect(activeCards[1].element.tagName).toBe('A');
     expect(activeCards[1].attributes('href')).toBe('/challenges/ch4/videos');
     expect(activeCards[1].find('.dashboard-active-card__hashtag').text()).toBe('#cartró');
-    expect(activeCards[1].find('.dashboard-active-card__meta').text()).toContain('Material: cartró');
+    expect(activeCards[1].find('.dashboard-active-card__material').text()).toBe('cartró');
     expect(activeCards[1].find('.dashboard-active-card__meta').text()).toContain(
-      'Data límit: 2027-02-15',
+      'Data límit: 15/02/27',
     );
 
     const finishedList = lists[1];

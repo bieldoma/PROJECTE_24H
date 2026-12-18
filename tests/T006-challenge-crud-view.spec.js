@@ -571,7 +571,7 @@ describe('T006 modales en el detalle de reto', function describeChallengeDetailM
 });
 
 describe('T006 modales de edición y borrado en el listado de retos', function describeChallengeListModals() {
-  it('T006-al llistat un admin veu Editar i Eliminar per targeta i el modal d’edició funciona', async function editsChallengeFromList() {
+  it('T006-al llistat un admin veu només Editar per targeta i el modal d’edició funciona', async function editsChallengeFromList() {
     localStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-admin');
     let listChallenges = [{ ...challenge }, { ...secondChallenge }];
     const fetchMock = vi.fn(async function mockFetch(url, options) {
@@ -598,7 +598,7 @@ describe('T006 modales de edición y borrado en el listado de retos', function d
     const { wrapper } = await mountListView();
 
     expect(findButtons(wrapper, 'Editar')).toHaveLength(2);
-    expect(findButtons(wrapper, 'Eliminar')).toHaveLength(2);
+    expect(findButtons(wrapper, 'Eliminar')).toHaveLength(0);
 
     await findButtons(wrapper, 'Editar')[0].trigger('click');
     await flushPromises();
@@ -634,69 +634,6 @@ describe('T006 modales de edición y borrado en el listado de retos', function d
       });
     expect(refreshed).toBe(true);
     expect(wrapper.text()).toContain('#nourepte');
-  });
-
-  it('T006-al llistat un admin elimina una targeta amb el modal i la llista es refresca', async function deletesChallengeFromList() {
-    localStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-admin');
-    let listChallenges = [{ ...challenge }, { ...secondChallenge }];
-    const fetchMock = vi.fn(async function mockFetch(url, options) {
-      const path = apiPath(url);
-      if (path.startsWith('/challenges?') && (!options?.method || options.method === 'GET')) {
-        return jsonResponse(pagePayload(listChallenges));
-      }
-      if (path === '/challenges/ch1' && options?.method === 'DELETE') {
-        listChallenges = listChallenges.filter(function keepsOther(item) {
-          return item.challengeId !== 'ch1';
-        });
-        return jsonResponse(null, 204);
-      }
-      if (path === '/challenges/ch1') {
-        return jsonResponse(challenge);
-      }
-      return jsonResponse({}, 404);
-    });
-    vi.stubGlobal('fetch', fetchMock);
-
-    const { wrapper } = await mountListView();
-
-    await findButtons(wrapper, 'Eliminar')[0].trigger('click');
-    await flushPromises();
-
-    const modal = getModal(wrapper);
-    expect(modal.exists()).toBe(true);
-    const cancelButton = findModalCancel(wrapper);
-    expect(cancelButton).toBeDefined();
-    await cancelButton.trigger('click');
-    await flushPromises();
-    expect(getModal(wrapper).exists()).toBe(false);
-    expect(
-      fetchMock.mock.calls.filter(function isDelete(call) {
-        return call[1]?.method === 'DELETE';
-      }),
-    ).toHaveLength(0);
-
-    await findButtons(wrapper, 'Eliminar')[0].trigger('click');
-    await flushPromises();
-    const confirmButton = findModalConfirm(wrapper);
-    expect(confirmButton).toBeDefined();
-    await confirmButton.trigger('click');
-    await flushPromises();
-    await flushPromises();
-
-    const deleteIndex = fetchMock.mock.calls.findIndex(function isDelete(call) {
-      return call[1]?.method === 'DELETE';
-    });
-    expect(deleteIndex).toBeGreaterThanOrEqual(0);
-    const deleteCall = fetchMock.mock.calls[deleteIndex];
-    expect(apiPath(deleteCall[0])).toBe('/challenges/ch1');
-    expect(deleteCall[1].headers.Authorization).toBe('Bearer jwt-admin');
-    expect(getModal(wrapper).exists()).toBe(false);
-    expect(fetchMock.mock.calls.slice(deleteIndex + 1).some(function isListRefresh(call) {
-      return apiPath(call[0]).startsWith('/challenges?');
-    })).toBe(true);
-    expect(wrapper.findAll('.challenge-card')).toHaveLength(1);
-    expect(wrapper.text()).toContain('#vidre');
-    expect(wrapper.text()).not.toContain('#reciclatge');
   });
 
   it('T006-al llistat un no-admin no veu els botons Editar ni Eliminar', async function hidesListActionsFromPublic() {
