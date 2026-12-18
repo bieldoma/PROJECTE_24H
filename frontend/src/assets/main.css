@@ -867,6 +867,12 @@ button {
   text-decoration: none;
 }
 
+.app-header .brand-logo {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
 .app-header .brand:hover {
   text-decoration: none;
 }

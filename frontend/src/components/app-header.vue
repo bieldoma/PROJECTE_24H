@@ -16,6 +16,7 @@ function handleLogout() {
     <div class="app-header__inner">
       <div class="app-header__left">
         <RouterLink to="/challenges" class="brand" aria-label="Prohima 12-24H">
+          <img class="brand-logo" src="/prohima-logo.png" alt="" aria-hidden="true" />
           <span class="brand-name" aria-hidden="true">prohima</span>
           <span class="brand-badge" aria-hidden="true">12-24H</span>
         </RouterLink>
