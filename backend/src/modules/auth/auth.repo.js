@@ -28,10 +28,27 @@ export function findUserById(userId) {
   return user ?? null;
 }
 
+export function findUserByEmailIgnoringCase(email) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = listUsers().find(function matchesNormalizedEmail(item) {
+    return item.email.trim().toLowerCase() === normalizedEmail;
+  });
+
+  return user ?? null;
+}
+
 export function createUser(user) {
   const users = listUsers();
   users.push(user);
   writeJson(USERS_FILE, users);
 
   return user;
+}
+
+export function deleteUser(userId) {
+  const remainingUsers = listUsers().filter(function keepsUser(item) {
+    return item.userId !== userId;
+  });
+
+  writeJson(USERS_FILE, remainingUsers);
 }

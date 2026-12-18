@@ -10,6 +10,9 @@ const ERROR_MESSAGES = {
   INVALID_CREDENTIALS: 'Correu electrònic o contrasenya incorrectes.',
   UNAUTHORIZED: 'Cal iniciar sessió.',
   ADMIN_ALREADY_EXISTS: 'Ja existeix un administrador. Inicia sessió.',
+  EMAIL_ALREADY_EXISTS: 'Ja existeix un administrador amb aquest correu electrònic.',
+  CANNOT_DELETE_SELF: 'No pots eliminar el teu propi compte.',
+  LAST_ADMIN: 'No pots eliminar l’últim administrador.',
   NOT_FOUND: 'No s’ha trobat el recurs.',
   INTERNAL_ERROR: 'S’ha produït un error. Torna-ho a provar.',
 };

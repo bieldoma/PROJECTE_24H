@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { errorHandler } from './config/error-handler.js';
 import { getFrontendUrl, getPort } from './config/env.js';
 import { HttpError } from './config/http-error.js';
+import { adminsRouter } from './modules/auth/admins.route.js';
 import { authRouter } from './modules/auth/auth.route.js';
 import { challengesRouter } from './modules/challenges/challenges.route.js';
 import { companiesRouter } from './modules/companies/companies.route.js';
@@ -21,6 +22,7 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
   app.use(cors({ origin: getFrontendUrl() }));
   app.use('/api', authRouter);
+  app.use('/api', adminsRouter);
   app.use('/api', materialsRouter);
   app.use('/api', companiesRouter);
   app.use('/api', challengesRouter);
