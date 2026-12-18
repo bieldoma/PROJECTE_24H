@@ -103,6 +103,12 @@
   line-height: 32px;
 }
 
+.company-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
 /*=====================
    TARGETES DE RETES
   =====================*/

@@ -7,6 +7,7 @@ import ChallengeEditView from '../views/challenge-edit-view.vue';
 import ChallengeListView from '../views/challenge-list-view.vue';
 import ChallengeRankingView from '../views/challenge-ranking-view.vue';
 import CompanyDetailView from '../views/company-detail-view.vue';
+import CompanyFormView from '../views/company-form-view.vue';
 import CompanyListView from '../views/company-list-view.vue';
 import DashboardView from '../views/dashboard-view.vue';
 import LoginView from '../views/login-view.vue';
@@ -15,6 +16,18 @@ export const routes = [
   { path: '/', redirect: '/login' },
   { path: '/challenges', name: 'challenges', component: ChallengeListView },
   { path: '/companies', name: 'companies', component: CompanyListView },
+  {
+    path: '/companies/new',
+    name: 'company-create',
+    component: CompanyFormView,
+    meta: { requiresAdmin: true },
+  },
+  {
+    path: '/companies/:companyId/edit',
+    name: 'company-edit',
+    component: CompanyFormView,
+    meta: { requiresAdmin: true },
+  },
   {
     path: '/companies/:companyId',
     name: 'company-detail',

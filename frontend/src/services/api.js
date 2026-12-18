@@ -11,6 +11,7 @@ const ERROR_MESSAGES = {
   UNAUTHORIZED: 'Cal iniciar sessió.',
   ADMIN_ALREADY_EXISTS: 'Ja existeix un administrador. Inicia sessió.',
   EMAIL_ALREADY_EXISTS: 'Ja existeix un administrador amb aquest correu electrònic.',
+  COMPANY_ALREADY_EXISTS: 'Ja existeix una empresa amb aquest canal de YouTube.',
   CANNOT_DELETE_SELF: 'No pots eliminar el teu propi compte.',
   LAST_ADMIN: 'No pots eliminar l’últim administrador.',
   NOT_FOUND: 'No s’ha trobat el recurs.',

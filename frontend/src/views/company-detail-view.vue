@@ -1,13 +1,17 @@
 <script setup>
-import { computed, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useAuthStore } from '../stores/auth.store.js';
 import { useCompaniesStore } from '../stores/companies.store.js';
 import '../assets/company-detail.css';
 
 const companiesStore = useCompaniesStore();
+const authStore = useAuthStore();
 const route = useRoute();
+const router = useRouter();
 
 const companyId = String(route?.params?.companyId ?? '');
+const deleteError = ref('');
 
 const challenges = computed(function getCompanyChallenges() {
   const detail = companiesStore.companyDetail;
@@ -21,6 +25,22 @@ const challenges = computed(function getCompanyChallenges() {
 onMounted(function loadCompanyDetailOnMount() {
   companiesStore.fetchCompanyDetail(companyId);
 });
+
+async function handleDeleteCompany() {
+  deleteError.value = '';
+  const companyName = companiesStore.companyDetail?.name ?? '';
+  const confirmed = window.confirm(`Vols eliminar l’empresa ${companyName}?`);
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+    await companiesStore.deleteCompany(companyId);
+    await router.push('/companies');
+  } catch (error) {
+    deleteError.value = error.message;
+  }
+}
 
 function getInitials(name) {
   if (typeof name !== 'string') {
@@ -82,9 +102,21 @@ function formatEndDate(endDate) {
         Victòries:
         <span class="company-header__wins-value">{{ companiesStore.companyDetail.wins }}</span>
       </p>
+
+      <div v-if="authStore.isAdmin" class="company-header__actions">
+        <RouterLink class="ds-btn ds-btn--outline" :to="`/companies/${companyId}/edit`">
+          <span class="icon icon--18" data-icon="edit" aria-hidden="true"></span>
+          <span>Editar empresa</span>
+        </RouterLink>
+        <button type="button" class="ds-btn ds-btn--outline" @click="handleDeleteCompany">
+          <span class="icon icon--18" data-icon="delete" aria-hidden="true"></span>
+          <span>Eliminar empresa</span>
+        </button>
+      </div>
     </section>
 
     <p v-if="companiesStore.error" class="error-message" role="alert">{{ companiesStore.error }}</p>
+    <p v-if="deleteError" class="error-message" role="alert">{{ deleteError }}</p>
 
     <section v-if="companiesStore.companyDetail" class="card company-challenges">
       <h2 class="company-challenges__title">Reptes en què participa</h2>
