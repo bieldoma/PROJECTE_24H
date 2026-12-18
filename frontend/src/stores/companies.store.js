@@ -6,6 +6,7 @@ export const useCompaniesStore = defineStore('companies', {
     return {
       companies: [],
       currentCompany: null,
+      companyDetail: null,
       loading: false,
       error: '',
     };
@@ -37,6 +38,18 @@ export const useCompaniesStore = defineStore('companies', {
       } catch (error) {
         this.error = error.message;
         this.currentCompany = null;
+      }
+    },
+
+    async fetchCompanyDetail(companyId) {
+      this.error = '';
+
+      try {
+        const encodedId = encodeURIComponent(companyId);
+        this.companyDetail = await apiFetch(`/companies/${encodedId}/detail`);
+      } catch (error) {
+        this.error = error.message;
+        this.companyDetail = null;
       }
     },
   },

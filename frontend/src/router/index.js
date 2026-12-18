@@ -4,6 +4,7 @@ import ChallengeCreateView from '../views/challenge-create-view.vue';
 import ChallengeDetailView from '../views/challenge-detail-view.vue';
 import ChallengeListView from '../views/challenge-list-view.vue';
 import ChallengeRankingView from '../views/challenge-ranking-view.vue';
+import CompanyDetailView from '../views/company-detail-view.vue';
 import CompanyListView from '../views/company-list-view.vue';
 import LoginView from '../views/login-view.vue';
 
@@ -11,6 +12,11 @@ export const routes = [
   { path: '/', redirect: '/challenges' },
   { path: '/challenges', name: 'challenges', component: ChallengeListView },
   { path: '/companies', name: 'companies', component: CompanyListView },
+  {
+    path: '/companies/:companyId',
+    name: 'company-detail',
+    component: CompanyDetailView,
+  },
   {
     path: '/challenges/new',
     name: 'challenge-create',
