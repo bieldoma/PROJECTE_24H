@@ -1,0 +1,44 @@
+.admins-view {
+  gap: var(--space-lg);
+}
+
+.admins-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.admins-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+
+.admins-form .ds-field {
+  flex: 1 1 240px;
+}
+
+.admins-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admins-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 12px 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+}
+
+.admins-list__email {
+  overflow-wrap: anywhere;
+}

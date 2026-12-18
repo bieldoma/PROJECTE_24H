@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '../stores/auth.store.js';
+import AdminsView from '../views/admins-view.vue';
 import ChallengeCreateView from '../views/challenge-create-view.vue';
 import ChallengeDetailView from '../views/challenge-detail-view.vue';
 import ChallengeListView from '../views/challenge-list-view.vue';
@@ -28,6 +29,12 @@ export const routes = [
     path: '/dashboard',
     name: 'dashboard',
     component: DashboardView,
+    meta: { requiresAdmin: true },
+  },
+  {
+    path: '/admins',
+    name: 'admins',
+    component: AdminsView,
     meta: { requiresAdmin: true },
   },
   {

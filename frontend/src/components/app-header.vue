@@ -23,6 +23,7 @@ function handleLogout() {
           <RouterLink to="/challenges" class="nav-link">Reptes</RouterLink>
           <RouterLink to="/companies" class="nav-link">Empreses</RouterLink>
           <RouterLink v-if="authStore.isAdmin" to="/dashboard" class="nav-link">Panell</RouterLink>
+          <RouterLink v-if="authStore.isAdmin" to="/admins" class="nav-link">Administradors</RouterLink>
         </nav>
       </div>
       <div class="app-header__actions">
