@@ -289,11 +289,12 @@ describe('T002 challenge winner', function describeChallengeWinner() {
     const response = await request(app).get('/api/challenges');
 
     expect(response.status).toBe(200);
-    expect(response.body).toHaveLength(1);
-    expect(response.body[0].challengeId).toBe(FINISHED_CHALLENGE_ID);
-    expectWinnerFromBeta(response.body[0].winner);
+    expect(response.body).toMatchObject({ total: 1, page: 1, limit: 10, totalPages: 1 });
+    expect(response.body.items).toHaveLength(1);
+    expect(response.body.items[0].challengeId).toBe(FINISHED_CHALLENGE_ID);
+    expectWinnerFromBeta(response.body.items[0].winner);
     expect(readJsonFromTempData(dataDir, 'challenges.json')[0].winner).toEqual(
-      response.body[0].winner,
+      response.body.items[0].winner,
     );
   });
 
