@@ -70,6 +70,10 @@
   text-wrap: pretty;
 }
 
+.company-hero__create {
+  align-self: flex-start;
+}
+
 .company-hero__art {
   display: flex;
   align-items: center;

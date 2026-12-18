@@ -22,6 +22,16 @@ function apiPath(url) {
   return index >= 0 ? text.slice(index + 4) : text;
 }
 
+function pagePayload(items) {
+  return {
+    items,
+    total: items.length,
+    page: 1,
+    limit: 10,
+    totalPages: items.length > 0 ? 1 : 0,
+  };
+}
+
 const challenges = [
   {
     challengeId: 'c1',
@@ -67,14 +77,14 @@ afterEach(function restoreGlobals() {
 describe('T009 listado de retos', function describeChallengeList() {
   it('T009-lista mostra els retos amb targeta i enllaç al ranking', async function rendersChallenges() {
     const fetchMock = vi.fn(async function mockFetch() {
-      return jsonResponse(challenges);
+      return jsonResponse(pagePayload(challenges));
     });
     vi.stubGlobal('fetch', fetchMock);
 
     const { wrapper } = await mountListView();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(apiPath(fetchMock.mock.calls[0][0])).toBe('/challenges?hashtag=');
+    expect(apiPath(fetchMock.mock.calls[0][0])).toBe('/challenges?hashtag=&page=1&limit=10');
     expect(wrapper.text()).toContain('Reptes');
     expect(wrapper.findAll('.challenge-card')).toHaveLength(2);
     expect(wrapper.text()).toContain('#reciclatge');
@@ -90,10 +100,10 @@ describe('T009 listado de retos', function describeChallengeList() {
 
   it('T009-filtre consulta la API amb el hashtag i actualitza la llista', async function filtersByHashtag() {
     const fetchMock = vi.fn(async function mockFetch(url) {
-      if (apiPath(url) === '/challenges?hashtag=%23reciclatge') {
-        return jsonResponse([challenges[0]]);
+      if (apiPath(url) === '/challenges?hashtag=%23reciclatge&page=1&limit=10') {
+        return jsonResponse(pagePayload([challenges[0]]));
       }
-      return jsonResponse(challenges);
+      return jsonResponse(pagePayload(challenges));
     });
     vi.stubGlobal('fetch', fetchMock);
 
@@ -104,7 +114,9 @@ describe('T009 listado de retos', function describeChallengeList() {
     await flushPromises();
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(apiPath(fetchMock.mock.calls[1][0])).toBe('/challenges?hashtag=%23reciclatge');
+    expect(apiPath(fetchMock.mock.calls[1][0])).toBe(
+      '/challenges?hashtag=%23reciclatge&page=1&limit=10',
+    );
     expect(wrapper.findAll('.challenge-card')).toHaveLength(1);
     expect(wrapper.text()).toContain('#reciclatge');
     expect(wrapper.text()).not.toContain('#vidre');
@@ -114,7 +126,7 @@ describe('T009 listado de retos', function describeChallengeList() {
     vi.stubGlobal(
       'fetch',
       vi.fn(async function mockFetch() {
-        return jsonResponse([]);
+        return jsonResponse(pagePayload([]));
       }),
     );
 
@@ -141,7 +153,7 @@ describe('T009 listado de retos', function describeChallengeList() {
     vi.stubGlobal(
       'fetch',
       vi.fn(async function mockFetch() {
-        return jsonResponse([]);
+        return jsonResponse(pagePayload([]));
       }),
     );
 

@@ -17,6 +17,12 @@ const jwt = requireFromBackend('jsonwebtoken');
 const TEST_JWT_SECRET = 't002-test-secret';
 const ADMIN_ID = 'admin-t002';
 const ADMIN_EMAIL = 'admin@example.com';
+const ADMIN_USER = {
+  userId: ADMIN_ID,
+  email: ADMIN_EMAIL,
+  passwordHash: 'hash-t002',
+  createdAt: '2026-12-01T00:00:00.000Z',
+};
 
 const FINISHED_CHALLENGE_ID = 'challenge-t002-finished';
 const ACTIVE_CHALLENGE_ID = 'challenge-t002-active';
@@ -161,7 +167,7 @@ afterEach(function cleanUp() {
 });
 
 function useTempData(initialFiles) {
-  cleanupTempData = setupTempData(initialFiles);
+  cleanupTempData = setupTempData({ 'users.json': [ADMIN_USER], ...initialFiles });
   return process.env.DATA_DIR;
 }
 
@@ -283,11 +289,12 @@ describe('T002 challenge winner', function describeChallengeWinner() {
     const response = await request(app).get('/api/challenges');
 
     expect(response.status).toBe(200);
-    expect(response.body).toHaveLength(1);
-    expect(response.body[0].challengeId).toBe(FINISHED_CHALLENGE_ID);
-    expectWinnerFromBeta(response.body[0].winner);
+    expect(response.body).toMatchObject({ total: 1, page: 1, limit: 10, totalPages: 1 });
+    expect(response.body.items).toHaveLength(1);
+    expect(response.body.items[0].challengeId).toBe(FINISHED_CHALLENGE_ID);
+    expectWinnerFromBeta(response.body.items[0].winner);
     expect(readJsonFromTempData(dataDir, 'challenges.json')[0].winner).toEqual(
-      response.body[0].winner,
+      response.body.items[0].winner,
     );
   });
 

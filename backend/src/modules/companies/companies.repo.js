@@ -36,3 +36,30 @@ export function upsertCompany(company) {
 
   return { company, isNew };
 }
+
+export function updateCompany(company) {
+  const companies = listCompanies();
+  const index = companies.findIndex(function matchesId(item) {
+    return item.companyId === company.companyId;
+  });
+
+  if (index === -1) {
+    return null;
+  }
+
+  companies[index] = company;
+  writeJson(COMPANIES_FILE, companies);
+
+  return company;
+}
+
+export function deleteCompany(companyId) {
+  const companies = listCompanies();
+  const remaining = companies.filter(function keepsOtherCompanies(item) {
+    return item.companyId !== companyId;
+  });
+
+  writeJson(COMPANIES_FILE, remaining);
+
+  return remaining.length !== companies.length;
+}

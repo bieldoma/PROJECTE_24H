@@ -3,12 +3,14 @@ import { HttpError } from '../../config/http-error.js';
 import { isValidDate } from '../../config/validation.js';
 import { findCompanyById } from '../companies/companies.repo.js';
 import { listMaterials } from '../materials/materials.repo.js';
-import { listVideosByChallenge } from '../youtube/videos.repo.js';
+import { deleteVideosByChallenge, listVideosByChallenge } from '../youtube/videos.repo.js';
 import { searchForChallenge } from '../youtube/youtube.service.js';
 import {
   createChallenge,
+  deleteChallenge,
   findChallengeById,
   listChallenges,
+  updateChallenge,
   updateChallengeWinner,
 } from './challenges.repo.js';
 
@@ -17,31 +19,13 @@ import {
 //=====================
 
 export function createChallengeRecord(body, createdBy) {
-  const hashtag = normalizeHashtag(body.hashtag);
-  if (hashtag === null) {
-    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid hashtag');
-  }
-
-  const { endDate, material } = body;
-  if (!isValidDate(endDate)) {
-    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid endDate');
-  }
-
-  // YYYY-MM-DD se compara como texto: mantiene el orden cronológico en UTC.
-  const today = new Date().toISOString().slice(0, 10);
-  if (endDate < today) {
-    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid endDate');
-  }
-
-  if (!listMaterials().includes(material)) {
-    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid material');
-  }
+  const fields = validateChallengeFields(body);
 
   const challenge = {
     challengeId: randomUUID(),
-    hashtag,
-    endDate: `${endDate}T23:59:59.999Z`,
-    material,
+    hashtag: fields.hashtag,
+    endDate: fields.endDate,
+    material: fields.material,
     createdBy,
     createdAt: new Date().toISOString(),
     lastSearchAt: null,
@@ -51,6 +35,36 @@ export function createChallengeRecord(body, createdBy) {
   createChallenge(challenge);
 
   return challenge;
+}
+
+export function updateChallengeRecord(challengeId, body) {
+  // Se lee del repositorio, no de getChallengeById, para conservar winner tal cual está guardado.
+  const currentChallenge = findChallengeById(challengeId);
+  if (currentChallenge === null) {
+    throw new HttpError(404, 'NOT_FOUND', 'Challenge not found');
+  }
+
+  const fields = validateChallengeFields(body);
+
+  const updatedChallenge = {
+    ...currentChallenge,
+    hashtag: fields.hashtag,
+    endDate: fields.endDate,
+    material: fields.material,
+  };
+
+  updateChallenge(updatedChallenge);
+
+  return updatedChallenge;
+}
+
+export function deleteChallengeRecord(challengeId) {
+  if (findChallengeById(challengeId) === null) {
+    throw new HttpError(404, 'NOT_FOUND', 'Challenge not found');
+  }
+
+  deleteVideosByChallenge(challengeId);
+  deleteChallenge(challengeId);
 }
 
 export function getChallenges(hashtagFilter) {
@@ -71,6 +85,40 @@ export function getChallenges(hashtagFilter) {
   return sortedChallenges.map(function resolveWinner(challenge) {
     return saveWinnerIfFinished(challenge);
   });
+}
+
+// EL LISTADO PÚBLICO PAGINA Y ORDENA ACTIVOS ANTES QUE CADUCADOS; EL DASHBOARD SIGUE USANDO getChallenges.
+export function getChallengesPage(hashtagFilter, pageValue, limitValue) {
+  const page = parseIntegerQuery(pageValue, 'page', 1, Number.MAX_SAFE_INTEGER);
+  const limit = parseIntegerQuery(limitValue, 'limit', 10, 50);
+  const now = Date.now();
+  const challenges = listChallenges();
+  const normalizedFilter = normalizeHashtag(hashtagFilter);
+
+  let filteredChallenges = challenges;
+  if (normalizedFilter !== null) {
+    filteredChallenges = challenges.filter(function matchesHashtag(challenge) {
+      return challenge.hashtag === normalizedFilter;
+    });
+  }
+
+  const sortedChallenges = filteredChallenges.slice().sort(function compareForListing(first, second) {
+    return compareChallengesForListing(first, second, now);
+  });
+
+  const startIndex = (page - 1) * limit;
+  const pageChallenges = sortedChallenges.slice(startIndex, startIndex + limit);
+  const items = pageChallenges.map(function resolveWinner(challenge) {
+    return saveWinnerIfFinished(challenge);
+  });
+
+  return {
+    items,
+    total: sortedChallenges.length,
+    page,
+    limit,
+    totalPages: Math.ceil(sortedChallenges.length / limit),
+  };
 }
 
 export function getChallengeById(challengeId) {
@@ -207,6 +255,35 @@ function collectRankingEntries(challengeId) {
   return entries;
 }
 
+// Comparte las reglas de creación y edición: devuelve los tres campos ya normalizados.
+function validateChallengeFields(body) {
+  const hashtag = normalizeHashtag(body.hashtag);
+  if (hashtag === null) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid hashtag');
+  }
+
+  const { endDate, material } = body;
+  if (!isValidDate(endDate)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid endDate');
+  }
+
+  // YYYY-MM-DD se compara como texto: mantiene el orden cronológico en UTC.
+  const today = new Date().toISOString().slice(0, 10);
+  if (endDate < today) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid endDate');
+  }
+
+  if (!listMaterials().includes(material)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid material');
+  }
+
+  return {
+    hashtag,
+    endDate: `${endDate}T23:59:59.999Z`,
+    material,
+  };
+}
+
 // Devuelve null cuando el valor no puede ser un hashtag válido.
 function normalizeHashtag(hashtag) {
   if (typeof hashtag !== 'string') {
@@ -223,6 +300,65 @@ function normalizeHashtag(hashtag) {
   }
 
   return `#${normalized}`;
+}
+
+const INTEGER_PATTERN = /^\d+$/;
+
+// LOS PARÁMETROS LLEGAN COMO TEXTO: SOLO SE ACEPTAN ENTEROS DECIMALES DENTRO DEL RANGO.
+function parseIntegerQuery(value, fieldName, defaultValue, maximum) {
+  if (value === undefined) {
+    return defaultValue;
+  }
+
+  if (typeof value !== 'string' || !INTEGER_PATTERN.test(value)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', `Invalid ${fieldName}`);
+  }
+
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > maximum) {
+    throw new HttpError(400, 'VALIDATION_ERROR', `Invalid ${fieldName}`);
+  }
+
+  return parsed;
+}
+
+function readEndTime(endDate) {
+  const endTime = new Date(endDate).getTime();
+  if (Number.isFinite(endTime)) {
+    return endTime;
+  }
+
+  return 0;
+}
+
+function compareChallengesForListing(first, second, now) {
+  const firstEndTime = readEndTime(first.endDate);
+  const secondEndTime = readEndTime(second.endDate);
+  const firstIsActive = firstEndTime > now;
+  const secondIsActive = secondEndTime > now;
+
+  if (firstIsActive !== secondIsActive) {
+    if (firstIsActive) {
+      return -1;
+    }
+
+    return 1;
+  }
+
+  if (firstEndTime !== secondEndTime) {
+    if (firstIsActive) {
+      return firstEndTime - secondEndTime;
+    }
+
+    return secondEndTime - firstEndTime;
+  }
+
+  const createdDifference = String(second.createdAt).localeCompare(String(first.createdAt));
+  if (createdDifference !== 0) {
+    return createdDifference;
+  }
+
+  return String(first.challengeId).localeCompare(String(second.challengeId));
 }
 
 function readCount(value) {

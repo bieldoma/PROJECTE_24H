@@ -46,19 +46,18 @@ function formatEndDate(endDate) {
     <section class="card dashboard-list">
       <h2 class="dashboard-list__title">Reptes actius</h2>
 
-      <div v-if="challengesStore.dashboard.activeChallenges.length > 0" class="dashboard-list__items">
-        <article
+      <div v-if="challengesStore.dashboard.activeChallenges.length > 0" class="dashboard-active-grid">
+        <RouterLink
           v-for="challenge in challengesStore.dashboard.activeChallenges"
           :key="challenge.challengeId"
-          class="dashboard-list__item"
+          class="dashboard-active-card"
+          :to="`/challenges/${challenge.challengeId}/videos`"
         >
-          <RouterLink class="dashboard-list__hashtag" :to="`/challenges/${challenge.challengeId}/videos`">
-            {{ challenge.hashtag }}
-          </RouterLink>
-          <p class="dashboard-list__meta">
+          <span class="dashboard-active-card__hashtag">{{ challenge.hashtag }}</span>
+          <span class="dashboard-active-card__meta">
             Material: {{ challenge.material }} · Data límit: {{ formatEndDate(challenge.endDate) }}
-          </p>
-        </article>
+          </span>
+        </RouterLink>
       </div>
       <div v-else class="empty-state">
         <p class="empty-state__title">No hi ha reptes actius.</p>

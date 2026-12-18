@@ -52,5 +52,27 @@ export const useCompaniesStore = defineStore('companies', {
         this.companyDetail = null;
       }
     },
+
+    async createCompany(companyData) {
+      return apiFetch('/companies', {
+        method: 'POST',
+        body: companyData,
+      });
+    },
+
+    async updateCompany(companyId, companyData) {
+      const encodedId = encodeURIComponent(companyId);
+      return apiFetch(`/companies/${encodedId}`, {
+        method: 'PUT',
+        body: companyData,
+      });
+    },
+
+    async deleteCompany(companyId) {
+      const encodedId = encodeURIComponent(companyId);
+      return apiFetch(`/companies/${encodedId}`, {
+        method: 'DELETE',
+      });
+    },
   },
 });

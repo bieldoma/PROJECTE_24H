@@ -150,14 +150,16 @@ describe('T005 vista detalle de reto', function describeDetailView() {
     expect(titleLink.attributes('rel')).toBe('noopener noreferrer');
     const channelLink = firstRow.findAll('a')[1];
     expect(channelLink.text()).toBe('Reciclatges SA');
-    expect(channelLink.attributes('href')).toBe('/companies/co1');
+    expect(channelLink.attributes('href')).toBe('/companies/co1?from=challenge&challengeId=ch1');
     expect(firstRow.text()).toContain('1200');
     expect(firstRow.text()).toContain('90');
     expect(firstRow.text()).not.toContain('Short');
 
     const secondRow = wrapper.findAll('tbody tr')[1];
     expect(secondRow.text()).toContain('Short');
-    expect(secondRow.findAll('a')[1].attributes('href')).toBe('/companies/co2');
+    expect(secondRow.findAll('a')[1].attributes('href')).toBe(
+      '/companies/co2?from=challenge&challengeId=ch1',
+    );
 
     const backLink = wrapper
       .findAll('a')
@@ -198,7 +200,7 @@ describe('T005 vista detalle de reto', function describeDetailView() {
     expect(winnerCard.text()).toContain('1500');
     expect(winnerCard.text()).toContain('120');
     const winnerLink = winnerCard.find('a');
-    expect(winnerLink.attributes('href')).toBe('/companies/co1');
+    expect(winnerLink.attributes('href')).toBe('/companies/co1?from=challenge&challengeId=ch1');
   });
 
   it('T005-estat buit en català si no hi ha vídeos', async function showsEmptyState() {
