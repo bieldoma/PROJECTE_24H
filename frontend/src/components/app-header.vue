@@ -16,6 +16,7 @@ function handleLogout() {
     <div class="app-header__inner">
       <div class="app-header__left">
         <RouterLink to="/challenges" class="brand" aria-label="Prohima 12-24H">
+          <img class="brand-logo" src="/prohima-logo.png" alt="" aria-hidden="true" />
           <span class="brand-name" aria-hidden="true">prohima</span>
           <span class="brand-badge" aria-hidden="true">12-24H</span>
         </RouterLink>
@@ -23,6 +24,7 @@ function handleLogout() {
           <RouterLink to="/challenges" class="nav-link">Reptes</RouterLink>
           <RouterLink to="/companies" class="nav-link">Empreses</RouterLink>
           <RouterLink v-if="authStore.isAdmin" to="/dashboard" class="nav-link">Panell</RouterLink>
+          <RouterLink v-if="authStore.isAdmin" to="/admins" class="nav-link">Administradors</RouterLink>
         </nav>
       </div>
       <div class="app-header__actions">

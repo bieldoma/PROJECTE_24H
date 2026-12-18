@@ -1,10 +1,12 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import CompanyCard from '../components/company-card.vue';
+import { useAuthStore } from '../stores/auth.store.js';
 import { useCompaniesStore } from '../stores/companies.store.js';
 import '../assets/company-list.css';
 
 const companiesStore = useCompaniesStore();
+const authStore = useAuthStore();
 
 const nameFilter = ref('');
 
@@ -38,6 +40,14 @@ function applyNameFilter() {
           <p class="company-hero__desc">
             Directori de canals i marques participants en els reptes de vídeo 12-24H.
           </p>
+          <RouterLink
+            v-if="authStore.isAdmin"
+            class="ds-btn ds-btn--primary company-hero__create"
+            to="/companies/new"
+          >
+            <span class="icon icon--18" data-icon="add" aria-hidden="true"></span>
+            <span>Crear empresa</span>
+          </RouterLink>
         </div>
         <div class="company-hero__art" aria-hidden="true">
           <svg width="32" height="40" viewBox="0 0 48 60" fill="none">

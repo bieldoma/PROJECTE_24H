@@ -1,12 +1,114 @@
 import { HttpError } from '../../config/http-error.js';
+import { isNonEmptyText } from '../../config/validation.js';
 import { getChallengeById } from '../challenges/challenges.service.js';
 import { listChallenges } from '../challenges/challenges.repo.js';
-import { listVideos } from '../youtube/videos.repo.js';
-import { findCompanyById, listCompanies } from './companies.repo.js';
+import { deleteVideosByCompany, listVideos } from '../youtube/videos.repo.js';
+import {
+  deleteCompany,
+  findCompanyById,
+  listCompanies,
+  updateCompany,
+  upsertCompany,
+} from './companies.repo.js';
 
 //=====================
 // SERVICIO DE EMPRESAS
 //=====================
+
+export function createCompanyRecord(body) {
+  if (!isNonEmptyText(body.companyId)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid companyId');
+  }
+
+  if (!isNonEmptyText(body.name)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid name');
+  }
+
+  const handle = readOptionalText(body, 'handle');
+  const description = readOptionalText(body, 'description');
+  const thumbnailUrl = readOptionalText(body, 'thumbnailUrl');
+
+  // EL companyId ES GLOBAL: un mismo canal de YouTube no puede existir dos veces.
+  if (findCompanyById(body.companyId) !== null) {
+    throw new HttpError(409, 'COMPANY_ALREADY_EXISTS', 'Company already exists');
+  }
+
+  const now = new Date().toISOString();
+  const company = {
+    companyId: body.companyId,
+    youtubeChannelId: body.companyId,
+    name: body.name,
+    handle,
+    thumbnailUrl,
+    description,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  upsertCompany(company);
+
+  return company;
+}
+
+export function updateCompanyRecord(companyId, body) {
+  const currentCompany = findCompanyById(companyId);
+  if (currentCompany === null) {
+    throw new HttpError(404, 'NOT_FOUND', 'Company not found');
+  }
+
+  const updatedCompany = { ...currentCompany };
+
+  if (body.name !== undefined) {
+    if (!isNonEmptyText(body.name)) {
+      throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid name');
+    }
+    updatedCompany.name = body.name;
+  }
+
+  // SOLO SE SOBRESCRIBEN LOS CAMPOS ENVIADOS: los demás se conservan tal cual.
+  const optionalFields = ['handle', 'description', 'thumbnailUrl'];
+  for (const fieldName of optionalFields) {
+    const value = body[fieldName];
+    if (value === undefined || value === null) {
+      continue;
+    }
+    if (typeof value !== 'string') {
+      throw new HttpError(400, 'VALIDATION_ERROR', `Invalid ${fieldName}`);
+    }
+    updatedCompany[fieldName] = value;
+  }
+
+  updatedCompany.updatedAt = new Date().toISOString();
+
+  updateCompany(updatedCompany);
+
+  return updatedCompany;
+}
+
+export function deleteCompanyRecord(companyId) {
+  if (findCompanyById(companyId) === null) {
+    throw new HttpError(404, 'NOT_FOUND', 'Company not found');
+  }
+
+  // BORRAR LOS VÍDEOS PRIMERO EVITA REFERENCIAS HUÉRFANAS AL CANAL ELIMINADO.
+  deleteVideosByCompany(companyId);
+  deleteCompany(companyId);
+}
+
+// DEVUELVE '' CUANDO EL CAMPO OPCIONAL NO VIENE EN LA PETICIÓN.
+function readOptionalText(body, fieldName) {
+  const value = body[fieldName];
+
+  if (value === undefined || value === null) {
+    return '';
+  }
+
+  if (typeof value !== 'string') {
+    throw new HttpError(400, 'VALIDATION_ERROR', `Invalid ${fieldName}`);
+  }
+
+  return value;
+}
 
 export function getCompanies(searchText) {
   const companies = listCompanies();

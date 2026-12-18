@@ -24,6 +24,12 @@ const TEST_JWT_SECRET = 't007-test-secret';
 const TEST_API_KEY = 't007-secret-api-key';
 const ADMIN_ID = 'admin-t007';
 const ADMIN_EMAIL = 'admin@example.com';
+const ADMIN_USER = {
+  userId: ADMIN_ID,
+  email: ADMIN_EMAIL,
+  passwordHash: 'hash-t007',
+  createdAt: '2026-12-01T00:00:00.000Z',
+};
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const FUTURE_DATE = '2099-12-31';
 const PAST_DATE = '2020-01-01';
@@ -225,7 +231,7 @@ afterEach(function cleanUp() {
 });
 
 function useTempData(initialFiles) {
-  cleanupTempData = setupTempData(initialFiles);
+  cleanupTempData = setupTempData({ 'users.json': [ADMIN_USER], ...initialFiles });
   return process.env.DATA_DIR;
 }
 
@@ -447,12 +453,13 @@ describe('T007 challenges API', function describeChallengesApi() {
     const response = await request(app).get('/api/challenges');
 
     expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ total: 3, page: 1, limit: 10, totalPages: 1 });
     expect(
-      response.body.map(function readId(challenge) {
+      response.body.items.map(function readId(challenge) {
         return challenge.challengeId;
       }),
     ).toEqual(['challenge-new', 'challenge-glass', 'challenge-old']);
-    expect(response.body[0]).toEqual(SAMPLE_CHALLENGES[1]);
+    expect(response.body.items[0]).toEqual(SAMPLE_CHALLENGES[1]);
   });
 
   it('T007-GET /api/challenges?hashtag filtra por hashtag normalizado exacto y orden descendente', async function filtersByHashtag() {
@@ -461,23 +468,25 @@ describe('T007 challenges API', function describeChallengesApi() {
 
     const normalized = await request(app).get('/api/challenges').query({ hashtag: '  RECICLATGE  ' });
     expect(normalized.status).toBe(200);
+    expect(normalized.body).toMatchObject({ total: 2, page: 1, limit: 10, totalPages: 1 });
     expect(
-      normalized.body.map(function readId(challenge) {
+      normalized.body.items.map(function readId(challenge) {
         return challenge.challengeId;
       }),
     ).toEqual(['challenge-new', 'challenge-old']);
 
     const withHash = await request(app).get('/api/challenges').query({ hashtag: '#Vidre' });
     expect(withHash.status).toBe(200);
+    expect(withHash.body).toMatchObject({ total: 1, page: 1, limit: 10, totalPages: 1 });
     expect(
-      withHash.body.map(function readId(challenge) {
+      withHash.body.items.map(function readId(challenge) {
         return challenge.challengeId;
       }),
     ).toEqual(['challenge-glass']);
 
     const partial = await request(app).get('/api/challenges').query({ hashtag: 'reciclat' });
     expect(partial.status).toBe(200);
-    expect(partial.body).toEqual([]);
+    expect(partial.body).toEqual({ items: [], total: 0, page: 1, limit: 10, totalPages: 0 });
   });
 
   it('T007-GET /api/challenges/:challengeId devuelve el detalle del reto', async function returnsChallengeDetail() {

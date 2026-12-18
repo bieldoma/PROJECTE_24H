@@ -17,7 +17,8 @@ export default defineConfig({
       'vue-router': resolve(currentDirectory, 'node_modules/vue-router'),
     },
   },
-  plugins: [vue()],
+  // EN JSDOM LOS ASSETS NO SON NECESARIOS: evitar que el src del logo se convierta en import.
+  plugins: [vue({ template: { transformAssetUrls: false } })],
   test: {
     environment: 'jsdom',
     include: ['tests/T*.spec.js'],

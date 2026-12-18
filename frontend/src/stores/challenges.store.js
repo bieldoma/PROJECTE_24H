@@ -19,6 +19,10 @@ export const useChallengesStore = defineStore('challenges', {
   state() {
     return {
       challenges: [],
+      total: 0,
+      page: 1,
+      limit: 10,
+      totalPages: 0,
       materials: [],
       currentChallenge: null,
       ranking: [],
@@ -31,17 +35,25 @@ export const useChallengesStore = defineStore('challenges', {
   },
 
   actions: {
-    async fetchChallenges(hashtag = '') {
+    async fetchChallenges(hashtag = '', page = 1) {
       this.loading = true;
       this.error = '';
 
       try {
         const encodedHashtag = encodeURIComponent(hashtag);
-        const response = await apiFetch(`/challenges?hashtag=${encodedHashtag}`);
-        this.challenges = response ?? [];
+        const payload = (await apiFetch(`/challenges?hashtag=${encodedHashtag}&page=${page}&limit=10`)) ?? {};
+        this.challenges = payload.items ?? [];
+        this.total = payload.total ?? 0;
+        this.page = payload.page ?? page;
+        this.limit = payload.limit ?? 10;
+        this.totalPages = payload.totalPages ?? 0;
       } catch (error) {
         this.error = error.message;
         this.challenges = [];
+        this.total = 0;
+        this.page = page;
+        this.limit = 10;
+        this.totalPages = 0;
       } finally {
         this.loading = false;
       }
@@ -62,6 +74,21 @@ export const useChallengesStore = defineStore('challenges', {
       return apiFetch('/challenges', {
         method: 'POST',
         body: challengeData,
+      });
+    },
+
+    async updateChallenge(challengeId, challengeData) {
+      const encodedId = encodeURIComponent(challengeId);
+      return apiFetch(`/challenges/${encodedId}`, {
+        method: 'PUT',
+        body: challengeData,
+      });
+    },
+
+    async deleteChallenge(challengeId) {
+      const encodedId = encodeURIComponent(challengeId);
+      return apiFetch(`/challenges/${encodedId}`, {
+        method: 'DELETE',
       });
     },
 

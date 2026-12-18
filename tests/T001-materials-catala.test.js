@@ -16,6 +16,12 @@ const jwt = requireFromBackend('jsonwebtoken');
 const TEST_JWT_SECRET = 't001-test-secret';
 const ADMIN_ID = 'admin-t001';
 const ADMIN_EMAIL = 'admin@example.com';
+const ADMIN_USER = {
+  userId: ADMIN_ID,
+  email: ADMIN_EMAIL,
+  passwordHash: 'hash-t001',
+  createdAt: '2026-12-01T00:00:00.000Z',
+};
 const FUTURE_DATE = '2099-12-31';
 const EXPECTED_MATERIALS = ['plastic', 'alumini', 'cartró', 'paper'];
 
@@ -43,7 +49,7 @@ afterEach(function cleanUp() {
 });
 
 function useTempData(initialFiles = {}) {
-  cleanupTempData = setupTempData(initialFiles);
+  cleanupTempData = setupTempData({ 'users.json': [ADMIN_USER], ...initialFiles });
   return process.env.DATA_DIR;
 }
 

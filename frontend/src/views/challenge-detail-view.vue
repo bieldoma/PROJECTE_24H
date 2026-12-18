@@ -1,6 +1,8 @@
 <script setup>
 import { onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import ChallengeDeleteModal from '../components/challenge-delete-modal.vue';
+import ChallengeEditModal from '../components/challenge-edit-modal.vue';
 import { useAuthStore } from '../stores/auth.store.js';
 import { useChallengesStore } from '../stores/challenges.store.js';
 import '../assets/challenge-detail.css';
@@ -8,10 +10,13 @@ import '../assets/challenge-detail.css';
 const authStore = useAuthStore();
 const challengesStore = useChallengesStore();
 const route = useRoute();
+const router = useRouter();
 
 const challengeId = String(route?.params?.challengeId ?? '');
 const searchSummary = ref('');
 const errorMessage = ref('');
+const showEditModal = ref(false);
+const showDeleteModal = ref(false);
 
 onMounted(function loadChallengeAndVideosOnMount() {
   loadChallengeAndVideos();
@@ -34,6 +39,16 @@ async function handleSearch() {
 
   searchSummary.value = buildSearchSummary(challengesStore.searchResult);
   await loadChallengeAndVideos();
+}
+
+async function handleEditSaved() {
+  showEditModal.value = false;
+  await loadChallengeAndVideos();
+}
+
+async function handleDeleteDeleted() {
+  showDeleteModal.value = false;
+  await router.push('/challenges');
 }
 
 function buildSearchSummary(result) {
@@ -97,13 +112,34 @@ function formatEndDate(endDate) {
 
       <div class="challenge-header__actions">
         <button v-if="authStore.isAdmin" type="button" class="btn btn-primary" @click="handleSearch">Cercar</button>
+        <button
+          v-if="authStore.isAdmin"
+          type="button"
+          class="ds-btn ds-btn--outline"
+          @click="showEditModal = true"
+        >
+          Editar repte
+        </button>
+        <button
+          v-if="authStore.isAdmin"
+          type="button"
+          class="ds-btn ds-btn--outline"
+          @click="showDeleteModal = true"
+        >
+          Eliminar repte
+        </button>
       </div>
     </section>
 
     <section v-if="challengesStore.currentChallenge?.winner" class="card winner-card">
       <p class="winner-card__label">Guanyador</p>
       <h3 class="winner-card__name">
-        <RouterLink :to="`/companies/${challengesStore.currentChallenge.winner.companyId}`">
+        <RouterLink
+          :to="{
+            path: `/companies/${challengesStore.currentChallenge.winner.companyId}`,
+            query: { from: 'challenge', challengeId },
+          }"
+        >
           {{ challengesStore.currentChallenge.winner.name }}
         </RouterLink>
       </h3>
@@ -137,7 +173,12 @@ function formatEndDate(endDate) {
                   <span v-if="video.isShort" class="badge short-badge">Short</span>
                 </td>
                 <td class="company-cell">
-                  <RouterLink :to="`/companies/${video.companyId}`">{{ video.companyName }}</RouterLink>
+                  <RouterLink
+                    :to="{
+                      path: `/companies/${video.companyId}`,
+                      query: { from: 'challenge', challengeId },
+                    }"
+                  >{{ video.companyName }}</RouterLink>
                 </td>
                 <td class="num-cell">{{ video.views }}</td>
                 <td class="num-cell">{{ video.likes }}</td>
@@ -158,5 +199,18 @@ function formatEndDate(endDate) {
         </p>
       </div>
     </div>
+
+    <ChallengeEditModal
+      v-if="showEditModal && challengesStore.currentChallenge"
+      :challenge="challengesStore.currentChallenge"
+      @close="showEditModal = false"
+      @saved="handleEditSaved"
+    />
+    <ChallengeDeleteModal
+      v-if="showDeleteModal && challengesStore.currentChallenge"
+      :challenge="challengesStore.currentChallenge"
+      @close="showDeleteModal = false"
+      @deleted="handleDeleteDeleted"
+    />
   </div>
 </template>

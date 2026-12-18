@@ -1,6 +1,8 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import ChallengeCard from '../components/challenge-card.vue';
+import ChallengeDeleteModal from '../components/challenge-delete-modal.vue';
+import ChallengeEditModal from '../components/challenge-edit-modal.vue';
 import { useAuthStore } from '../stores/auth.store.js';
 import { useChallengesStore } from '../stores/challenges.store.js';
 import '../assets/challenge-list.css';
@@ -9,18 +11,45 @@ const authStore = useAuthStore();
 const challengesStore = useChallengesStore();
 
 const hashtagFilter = ref('');
+const editingChallenge = ref(null);
+const deletingChallenge = ref(null);
 
 onMounted(function loadChallengesOnMount() {
   challengesStore.fetchChallenges();
 });
 
 function applyHashtagFilter() {
-  challengesStore.fetchChallenges(hashtagFilter.value);
+  challengesStore.fetchChallenges(hashtagFilter.value, 1);
 }
 
 function resetFilter() {
   hashtagFilter.value = '';
-  challengesStore.fetchChallenges('');
+  challengesStore.fetchChallenges('', 1);
+}
+
+function goToPreviousPage() {
+  challengesStore.fetchChallenges(hashtagFilter.value, challengesStore.page - 1);
+}
+
+function goToNextPage() {
+  challengesStore.fetchChallenges(hashtagFilter.value, challengesStore.page + 1);
+}
+
+function handleEditSaved() {
+  editingChallenge.value = null;
+  challengesStore.fetchChallenges(hashtagFilter.value, challengesStore.page);
+}
+
+function handleDeleteDeleted() {
+  deletingChallenge.value = null;
+
+  let targetPage = challengesStore.page;
+  // SI LA PÁGINA ACTUAL QUEDA VACÍA, SE VUELVE A LA ANTERIOR.
+  if (challengesStore.challenges.length <= 1 && challengesStore.page > 1) {
+    targetPage = challengesStore.page - 1;
+  }
+
+  challengesStore.fetchChallenges(hashtagFilter.value, targetPage);
 }
 </script>
 
@@ -109,8 +138,37 @@ function resetFilter() {
 
     <ul v-else class="challenge-grid challenge-list">
       <li v-for="(challenge, index) in challengesStore.challenges" :key="challenge.challengeId">
-        <ChallengeCard :challenge="challenge" :index="index" />
+        <div class="challenge-list-item">
+          <ChallengeCard :challenge="challenge" :index="index" />
+          <div v-if="authStore.isAdmin" class="challenge-list-actions">
+            <button type="button" class="ds-btn ds-btn--outline" @click="editingChallenge = challenge">
+              Editar
+            </button>
+            <button type="button" class="ds-btn ds-btn--outline" @click="deletingChallenge = challenge">
+              Eliminar
+            </button>
+          </div>
+        </div>
       </li>
     </ul>
+
+    <nav v-if="challengesStore.totalPages > 0" class="challenge-pagination" aria-label="Paginació de reptes">
+      <button type="button" class="ds-btn ds-btn--outline" :disabled="challengesStore.page <= 1" @click="goToPreviousPage">Anterior</button>
+      <span class="challenge-pagination__info">Pàgina {{ challengesStore.page }} de {{ challengesStore.totalPages }}</span>
+      <button type="button" class="ds-btn ds-btn--outline" :disabled="challengesStore.page >= challengesStore.totalPages" @click="goToNextPage">Següent</button>
+    </nav>
+
+    <ChallengeEditModal
+      v-if="editingChallenge"
+      :challenge="editingChallenge"
+      @close="editingChallenge = null"
+      @saved="handleEditSaved"
+    />
+    <ChallengeDeleteModal
+      v-if="deletingChallenge"
+      :challenge="deletingChallenge"
+      @close="deletingChallenge = null"
+      @deleted="handleDeleteDeleted"
+    />
   </main>
 </template>

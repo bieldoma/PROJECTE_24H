@@ -83,6 +83,25 @@
   min-width: 0;
 }
 
+.challenge-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.challenge-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.challenge-list-actions .ds-btn {
+  min-height: 40px;
+  padding: 4px 16px;
+}
+
 .challenge-card {
   display: flex;
   flex-direction: column;
@@ -337,6 +356,21 @@
 
 .challenge-empty__btn {
   min-height: 40px;
+}
+
+.challenge-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+}
+
+.challenge-pagination__info {
+  color: var(--on-surface-variant);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 @media (min-width: 768px) {
