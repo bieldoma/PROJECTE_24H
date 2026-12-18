@@ -1,6 +1,6 @@
 # Plan 002 — Detalles, ganador y dashboard (sprint 2)
 
-estado: en curso
+estado: completado
 
 ## Alcance
 
@@ -74,7 +74,7 @@ En las tareas de código el orquestador encarga implementador (código y commit)
 | T005 | Frontend: vista detalle de reto con vídeos y ganador. | implementador (tester + revisor) | [005](specs/005_frontend-detalle-reto.md) | Ruta `/challenges/:id/videos`, vídeos, enlaces, ganador y Cercar admin. | hecha |
 | T006 | Frontend: vista detalle de empresa. | implementador (tester + revisor) | [006](specs/006_frontend-detalle-empresa.md) | Ruta `/companies/:id`, empresa, victorias y retos; enlace desde tarjeta. | hecha |
 | T007 | Frontend: vista dashboard admin. | implementador (tester + revisor) | [007](specs/007_frontend-dashboard.md) | Ruta `/dashboard` admin, contadores y listas; enlace solo admin. | hecha |
-| T008 | Tests E2E del sprint 2 con Playwright MCP. | tester (revisor) | [008](specs/008_e2e-sprint2.md) | Flujo del sprint 2 verde con datos temporales y YouTube mockeado. | pendiente |
+| T008 | Tests E2E del sprint 2 con Playwright MCP. | tester (revisor) | [008](specs/008_e2e-sprint2.md) | Flujo del sprint 2 verde con datos temporales y YouTube mockeado. | hecha |
 
 ## Modelos por rol
 

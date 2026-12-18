@@ -8,7 +8,7 @@ Un solo repositorio con dos proyectos Node (backend y frontend) y la persistenci
 .
 ├── backend/                  # API Express
 │   ├── src/
-│   │   ├── modules/          # auth/, materials/, challenges/, companies/, youtube/
+│   │   ├── modules/          # auth/, materials/, challenges/, companies/, youtube/, dashboard/
 │   │   │   └── <modulo>/     # *.route.js, *.service.js, *.repo.js
 │   │   ├── config/           # lectura de variables de entorno
 │   │   └── index.js          # arranque de Express
@@ -50,7 +50,7 @@ Un solo repositorio con dos proyectos Node (backend y frontend) y la persistenci
 
 - `src/services/api.js`: wrapper de `fetch` con `VITE_API_URL`, `Authorization: Bearer` y manejo común de errores.
 - `src/stores/`: Pinia (`auth`, `challenges`, `companies`).
-- `src/views/`: login/registro, listado de retos, crear reto, ranking de un reto, empresas.
+- `src/views/`: login/registro, listado de retos, crear reto, ranking de un reto, detalle de reto con vídeos, empresas, detalle de empresa, dashboard admin.
 - `src/components/`: piezas reutilizables.
 - `src/router/`: Vue Router 4; consulta pública y rutas de admin protegidas.
 - Textos de interfaz y errores visibles en catalán.
@@ -64,14 +64,16 @@ Un solo repositorio con dos proyectos Node (backend y frontend) y la persistenci
 | challenges | `backend/src/modules/challenges/` | Retos, búsqueda y ranking | [challenges](modulos/challenges.md) |
 | companies | `backend/src/modules/companies/` | Consulta de empresas (canales) | [companies](modulos/companies.md) |
 | youtube | `backend/src/modules/youtube/` | Cliente de YouTube Data API v3 | [youtube](modulos/youtube.md) |
+| dashboard | `backend/src/modules/dashboard/` y `frontend/src/views/dashboard-view.vue` | Panel admin con contadores y listas | [dashboard](modulos/dashboard.md) |
 | frontend | `frontend/` | Interfaz web (pública y admin) | [frontend](modulos/frontend.md) |
 
 ## API (resumen)
 
 - `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
 - `GET /api/materials`
-- `POST /api/challenges`, `GET /api/challenges?hashtag=`, `GET /api/challenges/:challengeId`, `POST /api/challenges/:challengeId/search`, `GET /api/challenges/:challengeId/ranking`
-- `GET /api/companies?q=`, `GET /api/companies/:companyId`
+- `POST /api/challenges`, `GET /api/challenges?hashtag=`, `GET /api/challenges/:challengeId`, `POST /api/challenges/:challengeId/search`, `GET /api/challenges/:challengeId/ranking`, `GET /api/challenges/:challengeId/videos`
+- `GET /api/companies?q=`, `GET /api/companies/:companyId`, `GET /api/companies/:companyId/detail`
+- `GET /api/dashboard` (solo admin)
 
 Contrato detallado en cada documento de módulo. Sin paginación; respuestas directas; fechas ISO 8601 UTC.
 
@@ -81,7 +83,7 @@ Contrato detallado en cada documento de módulo. Sin paginación; respuestas dir
 | --- | --- |
 | `data/users.json` | `{ userId, email, passwordHash, createdAt }` |
 | `data/materials.json` | Lista de strings |
-| `data/challenges.json` | `{ challengeId, hashtag, endDate, material, createdBy, createdAt, lastSearchAt }` |
+| `data/challenges.json` | `{ challengeId, hashtag, endDate, material, createdBy, createdAt, lastSearchAt, winner }` (`winner` es `null` o `{ companyId, name, handle, thumbnailUrl, totalViews, totalLikes, videoCount, savedAt }`) |
 | `data/companies.json` | `{ companyId, youtubeChannelId, name, handle, thumbnailUrl, description, createdAt, updatedAt }` |
 | `data/videos.json` | `{ videoId, challengeId, companyId, title, url, thumbnailUrl, isShort, publishedAt, views, likes, fetchedAt }` |
 
