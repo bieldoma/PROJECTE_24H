@@ -1,6 +1,6 @@
 # Plan 003 — Mejoras UI (materiales y detalle de empresa)
 
-estado: en curso
+estado: completado
 
 ## Alcance
 
@@ -13,5 +13,5 @@ Fuera de alcance: otras pantallas, otros cambios de datos, búsqueda automática
 
 | Tarea | Título | Responsable | Spec | Criterio | Estado |
 | --- | --- | --- | --- | --- | --- |
-| T001 | Materiales del desplegable en catalán | implementador (tester + revisor) | [001](specs/001_materials-dropdown.md) | El selector muestra y valida `plastic`, `alumini`, `cartró` y `paper`. | pendiente |
-| T002 | Retos de empresa como tarjetas clicables | implementador (tester + revisor) | [002](specs/002_empresa-retos-cards.md) | Los retos del detalle de empresa son cards que enlazan al listado de vídeos del reto. | pendiente |
+| T001 | Materiales del desplegable en catalán | implementador (tester + revisor) | [001](specs/001_materials-dropdown.md) | El selector muestra y valida `plastic`, `alumini`, `cartró` y `paper`. | hecha |
+| T002 | Retos de empresa como tarjetas clicables | implementador (tester + revisor) | [002](specs/002_empresa-retos-cards.md) | Los retos del detalle de empresa son cards que enlazan al listado de vídeos del reto. | hecha |
