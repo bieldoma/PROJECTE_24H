@@ -41,6 +41,16 @@ const dashboard = {
       lastSearchAt: null,
       winner: null,
     },
+    {
+      challengeId: 'ch4',
+      hashtag: '#cartró',
+      endDate: '2027-02-15T23:59:59.999Z',
+      material: 'cartró',
+      createdBy: 'u1',
+      createdAt: '2026-12-18T10:00:00.000Z',
+      lastSearchAt: null,
+      winner: null,
+    },
   ],
   finishedChallenges: [
     {
@@ -151,14 +161,23 @@ describe('T007 vista dashboard', function describeDashboardView() {
     expect(lists).toHaveLength(2);
     const activeList = lists[0];
     expect(activeList.find('h2').text()).toBe('Reptes actius');
-    const activeItems = activeList.findAll('.dashboard-list__item');
-    expect(activeItems).toHaveLength(1);
-    const activeLink = activeItems[0].find('a');
-    expect(activeLink.text()).toBe('#vidre');
-    expect(activeLink.attributes('href')).toBe('/challenges/ch3/videos');
-    expect(activeItems[0].text()).toContain('vidre');
-    expect(activeItems[0].text()).toContain('2027-01-31');
-    expect(activeItems[0].find('.dashboard-list__winner').exists()).toBe(false);
+    const activeCards = activeList.findAll('.dashboard-active-card');
+    expect(activeCards).toHaveLength(2);
+    expect(activeList.findAll('.dashboard-list__item')).toHaveLength(0);
+    expect(activeCards[0].element.tagName).toBe('A');
+    expect(activeCards[0].attributes('href')).toBe('/challenges/ch3/videos');
+    expect(activeCards[0].find('.dashboard-active-card__hashtag').text()).toBe('#vidre');
+    expect(activeCards[0].find('.dashboard-active-card__meta').text()).toContain('Material: vidre');
+    expect(activeCards[0].find('.dashboard-active-card__meta').text()).toContain(
+      'Data límit: 2027-01-31',
+    );
+    expect(activeCards[1].element.tagName).toBe('A');
+    expect(activeCards[1].attributes('href')).toBe('/challenges/ch4/videos');
+    expect(activeCards[1].find('.dashboard-active-card__hashtag').text()).toBe('#cartró');
+    expect(activeCards[1].find('.dashboard-active-card__meta').text()).toContain('Material: cartró');
+    expect(activeCards[1].find('.dashboard-active-card__meta').text()).toContain(
+      'Data límit: 2027-02-15',
+    );
 
     const finishedList = lists[1];
     expect(finishedList.find('h2').text()).toBe('Reptes acabats');
@@ -200,6 +219,7 @@ describe('T007 vista dashboard', function describeDashboardView() {
 
     expect(wrapper.text()).toContain('No hi ha reptes actius.');
     expect(wrapper.text()).toContain('No hi ha reptes acabats.');
+    expect(wrapper.findAll('.dashboard-active-card')).toHaveLength(0);
     expect(wrapper.findAll('.dashboard-list__item')).toHaveLength(0);
     const statCards = wrapper.findAll('.stat-card');
     expect(statCards[0].text()).toContain('0');
