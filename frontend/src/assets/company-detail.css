@@ -14,16 +14,38 @@
 
 .company-header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-lg);
-  padding: var(--space-xl);
+  flex-direction: column;
+  gap: var(--space-md);
 }
 
-.company-header__identity {
+.company-hero__panel {
   display: flex;
-  flex: 1 1 320px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  padding: var(--space-xl);
+  border-radius: var(--radius-md);
+  background: var(--navy);
+}
+
+.company-hero__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: 42rem;
+  min-width: 0;
+}
+
+.company-hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.company-hero__identity {
+  display: flex;
   align-items: center;
   gap: var(--space-md);
   min-width: 0;
@@ -58,38 +80,31 @@
 }
 
 .company-header__name {
-  color: var(--navy);
-  font-family: var(--font-display);
-  font-size: clamp(28px, 5vw, 40px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.5px;
   overflow-wrap: anywhere;
+  color: var(--on-navy);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 48px;
+  letter-spacing: -0.5px;
 }
 
 .company-header__handle {
-  color: var(--primary);
+  color: rgba(255, 255, 255, 0.8);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
   overflow-wrap: anywhere;
 }
 
-.company-header__description {
-  margin-top: var(--space-xs);
-  color: var(--on-surface-variant);
-  font-size: 16px;
-  line-height: 24px;
-}
-
 .company-header__wins {
   display: inline-flex;
   align-items: baseline;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-md);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--mint);
+  color: var(--on-mint);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
@@ -98,15 +113,61 @@
 
 .company-header__wins-value {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 700;
-  line-height: 32px;
+  line-height: 28px;
 }
 
-.company-header__actions {
+.company-hero__desc {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.company-hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
+}
+
+/*=====================
+   MÈTRIQUES DE L'EMPRESA
+  =====================*/
+
+.company-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  padding: 0 4px 4px;
+}
+
+.company-summary__cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-low);
+}
+
+.company-summary__label {
+  color: var(--on-surface-variant);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.25px;
+}
+
+.company-summary__value {
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
 }
 
 /*=====================
@@ -136,76 +197,154 @@
 .challenge-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-lg);
+  gap: var(--space-md);
   border: 1px solid var(--outline);
-  border-radius: var(--radius-md);
-  background: var(--surface-container-low);
-  color: var(--on-surface);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--navy);
   text-decoration: none;
 }
 
 .challenge-card:hover {
   border-color: var(--primary);
+  text-decoration: none;
 }
 
-.challenge-card__header {
+.challenge-card__panel {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-low);
+}
+
+.challenge-card__top {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
 }
 
-.challenge-card__hashtag {
-  color: var(--primary);
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 24px;
-  overflow-wrap: anywhere;
+.challenge-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
-.challenge-card__material,
+.challenge-card__videos {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.25px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.challenge-card__identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.challenge-card__hashtag {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
 .challenge-card__date {
   font-size: 14px;
   line-height: 20px;
+  opacity: 0.8;
 }
 
 .challenge-card__stats {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-md);
-  margin-top: auto;
-  color: var(--on-surface-variant);
-  font-size: 13px;
-  line-height: 20px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 0 4px 4px;
 }
 
-/*=====================
-   ENLLAÇ DE LA TARGETA
-  =====================*/
+.challenge-card__stat {
+  display: flex;
+  flex-direction: column;
+}
 
-.company-card__name a {
-  color: inherit;
+.challenge-card__stat--right {
+  text-align: right;
+}
+
+.challenge-card__stat-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.25px;
+  opacity: 0.8;
+}
+
+.challenge-card__stat-value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.challenge-card__stat-likes {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.challenge-card--1 .challenge-card__panel {
+  background: var(--navy);
+  color: var(--on-navy);
+}
+
+.challenge-card--2 .challenge-card__panel {
+  background: var(--mint);
+  color: var(--on-mint);
+}
+
+.challenge-card--2 .challenge-card__material,
+.challenge-card--2 .winner-badge {
+  background: var(--surface);
+  color: var(--navy);
+}
+
+.challenge-card--3 .challenge-card__panel {
+  background: var(--secondary-container);
+  color: var(--navy);
 }
 
 /*=====================
    MÒBIL
   =====================*/
 
+@media (max-width: 900px) {
+  .company-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
-  .company-header {
+  .company-hero__panel {
     padding: var(--space-lg);
   }
 
-  .company-header__avatar {
-    width: 48px;
-    height: 48px;
-    font-size: 18px;
-  }
-
-  .company-header__wins {
-    width: 100%;
+  .company-header__name {
+    font-size: 32px;
+    line-height: 38px;
   }
 
   .company-challenges__title,
