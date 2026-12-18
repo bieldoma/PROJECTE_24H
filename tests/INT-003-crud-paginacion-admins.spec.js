@@ -174,7 +174,7 @@ test.describe('INT-003 CRUD, paginación y administradores', function describePl
     const detailPut = page.waitForResponse(function isDetailPut(response) {
       return response.url().endsWith('/api/challenges/ch-a1') && response.request().method() === 'PUT';
     });
-    await page.getByRole('button', { name: 'Guardar' }).click();
+    await page.getByRole('button', { name: 'Desar canvis' }).click();
     expect((await detailPut).status()).toBe(200);
     await expect(page.getByRole('dialog', { name: 'Editar repte' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: '#detall-editat' })).toBeVisible();
@@ -194,7 +194,7 @@ test.describe('INT-003 CRUD, paginación y administradores', function describePl
     const listPut = page.waitForResponse(function isListPut(response) {
       return response.url().endsWith('/api/challenges/ch-a2') && response.request().method() === 'PUT';
     });
-    await page.getByRole('button', { name: 'Guardar' }).click();
+    await page.getByRole('button', { name: 'Desar canvis' }).click();
     expect((await listPut).status()).toBe(200);
     await expect(page.getByRole('dialog', { name: 'Editar repte' })).toHaveCount(0);
     await expect(cardItem('ch-a2').getByRole('heading', { name: '#llista-editat' })).toBeVisible();
@@ -254,7 +254,7 @@ test.describe('INT-003 CRUD, paginación y administradores', function describePl
     const companyPut = page.waitForResponse(function isCompanyPut(response) {
       return response.url().endsWith('/api/companies/co-nova') && response.request().method() === 'PUT';
     });
-    await page.getByRole('button', { name: 'Guardar' }).click();
+    await page.getByRole('button', { name: 'Desar canvis' }).click();
     expect((await companyPut).status()).toBe(200);
     await expect(page.getByRole('dialog', { name: 'Editar empresa' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Empresa Nova Editada' })).toBeVisible();

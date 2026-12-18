@@ -1,6 +1,6 @@
 # Plan 004 — CRUD de retos y empresas, paginación y múltiples administradores
 
-estado: en curso
+estado: completado
 
 ## Alcance
 
@@ -97,13 +97,13 @@ Documentación (se actualiza en el cierre):
 
 | Tarea | Título | Responsable | Spec | Criterio | Estado |
 | --- | --- | --- | --- | --- | --- |
-| T001 | API de múltiples administradores | implementador (tester + revisor) | [001](specs/001_admins-api.md) | `/api/admins` permite listar, crear y eliminar admins con las reglas y errores de la spec; tests verdes. | pendiente |
-| T002 | Pantalla de administradores | implementador (tester + revisor) | [002](specs/002_admins-view.md) | Un admin gestiona otros admins des de `/admins`; textos en catalán; tests verdes. | pendiente |
-| T003 | API de edición y borrado de retos | implementador (tester + revisor) | [003](specs/003_challenges-crud-api.md) | PUT edita hashtag/endDate/material y DELETE borra reto y vídeos; tests verdes. | pendiente |
-| T004 | Paginación y ordenación de retos | implementador (tester + revisor) | [004](specs/004_challenges-pagination.md) | API paginada y ordenada, vista con controles y tests existentes adaptados; tests verdes. | pendiente |
-| T005 | API de CRUD de empresas | implementador (tester + revisor) | [005](specs/005_companies-crud-api.md) | POST/PUT/DELETE de empresas con validaciones y borrado de vídeos; tests verdes. | pendiente |
-| T006 | Edición y borrado de retos en la interfaz | implementador (tester + revisor) | [006](specs/006_challenges-crud-view.md) | Vista de edición y botón de borrado en el detalle, solo admin; tests verdes. | pendiente |
-| T007 | CRUD de empresas en la interfaz | implementador (tester + revisor) | [007](specs/007_companies-crud-view.md) | Alta, edición y borrado de empresas desde la interfaz, solo admin; tests verdes. | pendiente |
+| T001 | API de múltiples administradores | implementador (tester + revisor) | [001](specs/001_admins-api.md) | `/api/admins` permite listar, crear y eliminar admins con las reglas y errores de la spec; tests verdes. | hecha |
+| T002 | Pantalla de administradores | implementador (tester + revisor) | [002](specs/002_admins-view.md) | Un admin gestiona otros admins des de `/admins`; textos en catalán; tests verdes. | hecha |
+| T003 | API de edición y borrado de retos | implementador (tester + revisor) | [003](specs/003_challenges-crud-api.md) | PUT edita hashtag/endDate/material y DELETE borra reto y vídeos; tests verdes. | hecha |
+| T004 | Paginación y ordenación de retos | implementador (tester + revisor) | [004](specs/004_challenges-pagination.md) | API paginada y ordenada, vista con controles y tests existentes adaptados; tests verdes. | hecha |
+| T005 | API de CRUD de empresas | implementador (tester + revisor) | [005](specs/005_companies-crud-api.md) | POST/PUT/DELETE de empresas con validaciones y borrado de vídeos; tests verdes. | hecha |
+| T006 | Edición y borrado de retos en la interfaz | implementador (tester + revisor) | [006](specs/006_challenges-crud-view.md) | Vista de edición y botón de borrado en el detalle, solo admin; tests verdes. | hecha |
+| T007 | CRUD de empresas en la interfaz | implementador (tester + revisor) | [007](specs/007_companies-crud-view.md) | Alta, edición y borrado de empresas desde la interfaz, solo admin; tests verdes. | hecha |
 
 ## Modelos por rol
 
