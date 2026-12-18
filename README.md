@@ -1,42 +1,42 @@
 # PROJECTE_24H
 
-![Pantalla de inicio de sesión](frontend/public/login-cleanroom.png)
+![Pantalla d'inici de sessió](frontend/public/login-cleanroom.png)
 
-Aplicación web para el concurso 12-24H: el administrador crea un reto y la aplicación busca en YouTube los vídeos y Shorts publicados con el hashtag del reto, los agrupa por canal de YouTube (empresa) y muestra qué empresa suma más visitas. Está pensada para el administrador del concurso (crear retos y lanzar búsquedas) y para el público sin cuenta, que consulta retos, ranking y empresas en modo lectura.
+Aplicació web per al concurs 12-24H: l'administrador crea un repte i l'aplicació busca a YouTube els vídeos i Shorts publicats amb el hashtag del repte, els agrupa per canal de YouTube (empresa) i mostra quina empresa suma més visites. Està pensada per a l'administrador del concurs (crear reptes i llançar cerques) i per al públic sense compte, que consulta reptes, rànquing i empreses en mode lectura.
 
-## Características principales
+## Característiques principals
 
-- Registro inicial único del administrador e inicio de sesión con JWT.
-- Creación de retos con hashtag, fecha límite y material (valores en catalán: `plastic`, `alumini`, `cartró`, `paper`).
-- Búsqueda manual en YouTube Data API v3 de vídeos y Shorts con el hashtag del reto (máx. 50), con creación/actualización de empresas y vídeos.
-- Listado de retos con filtro por hashtag y ranking por reto ordenado por visitas (likes como desempate).
-- Listado y búsqueda de empresas, detalle de empresa con sus retos y victorias, y detalle de reto con sus vídeos.
-- Dashboard de administrador con contadores y listados.
-- Interfaz y errores visibles en catalán.
+- Registre inicial únic de l'administrador i inici de sessió amb JWT.
+- Creació de reptes amb hashtag, data límit i material (valors en català: `plastic`, `alumini`, `cartró`, `paper`).
+- Cerca manual a YouTube Data API v3 de vídeos i Shorts amb el hashtag del repte (màx. 50), amb creació/actualització d'empreses i vídeos.
+- Llistat de reptes amb filtre per hashtag i rànquing per repte ordenat per visites (likes com a desempat).
+- Llistat i cerca d'empreses, detall d'empresa amb els seus reptes i victòries, i detall de repte amb els seus vídeos.
+- Dashboard d'administrador amb comptadors i llistats.
+- Interfície i errors visibles en català.
 
-## Requisitos
+## Requisits
 
-- Node.js 24 LTS y npm (el backend usa ESM y JavaScript; el frontend usa Vue 3 + Vite).
-- Docker Desktop / Docker Engine con Docker Compose v2 para el arranque con contenedores.
-- Clave de YouTube Data API v3 (`YOUTUBE_API_KEY`).
-- No hay base de datos: la persistencia son los ficheros JSON de `data/`.
+- Node.js 24 LTS i npm (el backend fa servir ESM i JavaScript; el frontend fa servir Vue 3 + Vite).
+- Docker Desktop / Docker Engine amb Docker Compose v2 per a l'arrencada amb contenidors.
+- Clau de YouTube Data API v3 (`YOUTUBE_API_KEY`).
+- No hi ha base de dades: la persistència són els fitxers JSON de `data/`.
 
-## Instalación
+## Instal·lació
 
-Con Docker (desarrollo):
+Amb Docker (desenvolupament):
 
 ```bash
 cp .env.example .env
 docker compose up
 ```
 
-Con Docker (producción):
+Amb Docker (producció):
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Sin Docker, por paquetes:
+Sense Docker, per paquets:
 
 ```bash
 cd backend
@@ -50,7 +50,7 @@ npm install
 npm run dev
 ```
 
-Tests y lint:
+Tests i lint:
 
 ```bash
 cd backend
@@ -64,78 +64,78 @@ npm run test
 npm run lint
 ```
 
-## Configuración y uso
+## Configuració i ús
 
-Las variables se documentan en `.env.example`; el `.env` real está en `.gitignore`:
+Les variables es documenten a `.env.example`; el `.env` real és a `.gitignore`:
 
-- `YOUTUBE_API_KEY`: clave de YouTube Data API v3 (backend).
-- `JWT_SECRET`: secreto para firmar los JWT (backend).
-- `PORT`: puerto del API, por defecto `3000` (backend).
-- `FRONTEND_URL`: origen permitido por CORS (backend).
-- `DATA_DIR`: carpeta de los JSON, por defecto `data/` en la raíz (backend).
+- `YOUTUBE_API_KEY`: clau de YouTube Data API v3 (backend).
+- `JWT_SECRET`: secret per signar els JWT (backend).
+- `PORT`: port de l'API, per defecte `3000` (backend).
+- `FRONTEND_URL`: origen permès per CORS (backend).
+- `DATA_DIR`: carpeta dels JSON, per defecte `data/` a l'arrel (backend).
 - `NODE_ENV`: `development`, `production` o `test` (backend).
-- `VITE_API_URL`: URL base de la API para el frontend (por defecto `http://localhost:3000/api` en desarrollo).
+- `VITE_API_URL`: URL base de l'API per al frontend (per defecte `http://localhost:3000/api` en desenvolupament).
 
-Uso básico: entrar en la interfaz (desarrollo en `http://localhost:5173`), registrar el primer administrador desde la pantalla de login, crear un reto en *Crear repte* y lanzar la búsqueda en el detalle del reto. El público puede ver retos, rankings y empresas sin iniciar sesión.
+Ús bàsic: entrar a la interfície (desenvolupament a `http://localhost:5173`), registrar el primer administrador des de la pantalla d'inici de sessió, crear un repte a *Crear repte* i llançar la cerca al detall del repte. El públic pot veure reptes, rànquings i empreses sense iniciar sessió.
 
-## Estructura del proyecto
+## Estructura del projecte
 
-- `backend/`: API Express 5 por capas (rutas → servicios → repositorios).
-- `backend/src/index.js`: arranque de Express, CORS, rutas `/api` y manejo de errores.
-- `backend/src/config/`: lectura de entorno, errores HTTP, validación y almacén JSON.
-- `backend/src/modules/auth/`: registro inicial, login, JWT y middleware de autenticación.
-- `backend/src/modules/materials/`: lista de materiales desde `data/materials.json`.
-- `backend/src/modules/challenges/`: creación, listado, detalle, búsqueda y ranking de retos.
-- `backend/src/modules/companies/`: consulta y detalle de empresas (canales de YouTube).
-- `backend/src/modules/youtube/`: cliente de YouTube Data API v3, servicio y repositorio de vídeos.
-- `backend/src/modules/dashboard/`: métricas del dashboard de administrador.
-- `frontend/`: SPA Vue 3 con Composition API, Pinia, Vue Router 4 y CSS propio.
-- `frontend/src/views/`: vistas de login, retos, crear reto, ranking, detalle, empresas y dashboard.
-- `frontend/src/components/`: componentes reutilizables (cabecera, tarjetas de reto y empresa).
+- `backend/`: API Express 5 per capes (rutes → serveis → repositoris).
+- `backend/src/index.js`: arrencada d'Express, CORS, rutes `/api` i gestió d'errors.
+- `backend/src/config/`: lectura d'entorn, errors HTTP, validació i emmagatzematge JSON.
+- `backend/src/modules/auth/`: registre inicial, login, JWT i middleware d'autenticació.
+- `backend/src/modules/materials/`: llista de materials des de `data/materials.json`.
+- `backend/src/modules/challenges/`: creació, llistat, detall, cerca i rànquing de reptes.
+- `backend/src/modules/companies/`: consulta i detall d'empreses (canals de YouTube).
+- `backend/src/modules/youtube/`: client de YouTube Data API v3, servei i repositori de vídeos.
+- `backend/src/modules/dashboard/`: mètriques del dashboard d'administrador.
+- `frontend/`: SPA Vue 3 amb Composition API, Pinia, Vue Router 4 i CSS propi.
+- `frontend/src/views/`: vistes de login, reptes, crear repte, rànquing, detall, empreses i dashboard.
+- `frontend/src/components/`: components reutilitzables (capçalera, targetes de repte i empresa).
 - `frontend/src/stores/`: stores de Pinia (`auth`, `challenges`, `companies`).
-- `frontend/src/services/api.js`: wrapper propio sobre `fetch` con JWT y errores comunes.
-- `frontend/src/router/index.js`: rutas públicas y rutas de admin protegidas.
-- `frontend/public/login-cleanroom.png`: imagen usada en la pantalla de login y en este README.
-- `data/`: persistencia JSON (`users`, `materials`, `challenges`, `companies`, `videos`).
-- `tests/`: tests de backend y frontend (`TXXX-*`) y E2E (`INT-*`), con `tests/helpers/`.
-- `docs/`: documentación del proyecto, módulos y planes.
-- `docker-compose.yml`: entorno de desarrollo (backend + frontend con recarga).
-- `docker-compose.prod.yml`: entorno de producción (backend + Nginx con el frontend).
-- `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`: imágenes y proxy de `/api`.
-- `.github/workflows/ci.yml`: CI de GitHub Actions (lint y tests de backend y frontend).
-- `.env.example`: plantilla de variables de entorno.
+- `frontend/src/services/api.js`: wrapper propi sobre `fetch` amb JWT i errors comuns.
+- `frontend/src/router/index.js`: rutes públiques i rutes d'admin protegides.
+- `frontend/public/login-cleanroom.png`: imatge usada a la pantalla de login i en aquest README.
+- `data/`: persistència JSON (`users`, `materials`, `challenges`, `companies`, `videos`).
+- `tests/`: tests de backend i frontend (`TXXX-*`) i E2E (`INT-*`), amb `tests/helpers/`.
+- `docs/`: documentació del projecte, mòduls i plans.
+- `docker-compose.yml`: entorn de desenvolupament (backend + frontend amb recàrrega).
+- `docker-compose.prod.yml`: entorn de producció (backend + Nginx amb el frontend).
+- `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`: imatges i proxy de `/api`.
+- `.github/workflows/ci.yml`: CI de GitHub Actions (lint i tests de backend i frontend).
+- `.env.example`: plantilla de variables d'entorn.
 
-## Estado actual
+## Estat actual
 
-- Plan 001 (prototipo inicial): completado.
-- Plan 002 (detalles ganador y dashboard): completado.
-- Plan 003 (mejoras UI): completado.
-- No hay plan activo (`docs/informacion_proyecto/memoria.md`).
+- Pla 001 (prototip inicial): completat.
+- Pla 002 (detalls guanyador i dashboard): completat.
+- Pla 003 (millores UI): completat.
+- No hi ha cap pla actiu (`docs/informacion_proyecto/memoria.md`).
 
-## Problemas conocidos
+## Problemes coneguts
 
-- No hay errores abiertos documentados en `docs/planes/`.
-- [PENDIENTE] Otros problemas conocidos fuera de los planes documentados.
+- No hi ha errors oberts documentats a `docs/planes/`.
+- [PENDENT] Altres problemes coneguts fora dels plans documentats.
 
-## Pendientes
+## Pendent
 
-- Búsqueda automática o periódica en YouTube (fuera del MVP).
-- Guardado del ganador al pasar la fecha de fin como proceso programado (el ranking ya ordena por visitas y el ganador se guarda de forma perezosa).
-- Edición y borrado de retos, múltiples administradores, paginación y rate limiting (fuera del alcance actual).
-- Integración con otras redes sociales distintas de YouTube (fuera del alcance actual).
+- Cerca automàtica o periòdica a YouTube (fora de l'MVP).
+- Desament del guanyador en passar la data límit com a procés programat (el rànquing ja ordena per visites i el guanyador es desa de manera peresosa).
+- Edició i esborrat de reptes, múltiples administradors, paginació i rate limiting (fora de l'abast actual).
+- Integració amb altres xarxes socials diferents de YouTube (fora de l'abast actual).
 
-## Documentación adicional
+## Documentació addicional
 
-- `docs/plan.md`: arquitectura base aprobada.
-- `docs/informacion_proyecto/proyecto.md`: producto, alcance y decisiones.
-- `docs/informacion_proyecto/arquitectura.md`: árbol de directorios, capas y API.
-- `docs/informacion_proyecto/stack.md`: versiones, comandos y variables de entorno.
-- `docs/informacion_proyecto/convenciones.md`: nomenclatura e idiomas.
-- `docs/informacion_proyecto/memoria.md`: estado e historial de planes.
-- `docs/informacion_proyecto/modulos/`: documentación de `auth`, `materials`, `challenges`, `companies`, `youtube`, `dashboard` y `frontend`.
-- `docs/planes/`: planes de cambio y sus specs.
+- `docs/plan.md`: arquitectura base aprovada.
+- `docs/informacion_proyecto/proyecto.md`: producte, abast i decisions.
+- `docs/informacion_proyecto/arquitectura.md`: arbre de directoris, capes i API.
+- `docs/informacion_proyecto/stack.md`: versions, comandes i variables d'entorn.
+- `docs/informacion_proyecto/convenciones.md`: nomenclatura i idiomes.
+- `docs/informacion_proyecto/memoria.md`: estat i historial de plans.
+- `docs/informacion_proyecto/modulos/`: documentació de `auth`, `materials`, `challenges`, `companies`, `youtube`, `dashboard` i `frontend`.
+- `docs/planes/`: plans de canvi i les seves specs.
 
-## Licencia y autor
+## Llicència i autor
 
-- Licencia: [PENDIENTE]
-- Autor: [PENDIENTE]
+- Llicència: [PENDENT]
+- Autor: [PENDENT]
