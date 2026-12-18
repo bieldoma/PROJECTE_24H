@@ -125,6 +125,34 @@ export function getRanking(challengeId) {
   });
 }
 
+export function getChallengeVideos(challengeId) {
+  getChallengeById(challengeId);
+
+  const videos = listVideosByChallenge(challengeId);
+  const result = videos.map(function addCompanyName(video) {
+    const company = findCompanyById(video.companyId);
+
+    return {
+      videoId: video.videoId,
+      challengeId: video.challengeId,
+      companyId: video.companyId,
+      companyName: company?.name ?? '',
+      title: video.title,
+      url: video.url,
+      thumbnailUrl: video.thumbnailUrl,
+      isShort: video.isShort,
+      publishedAt: video.publishedAt,
+      views: video.views,
+      likes: video.likes,
+      fetchedAt: video.fetchedAt,
+    };
+  });
+
+  result.sort(compareChallengeVideos);
+
+  return result;
+}
+
 //=====================
 // FUNCIONES AUXILIARES
 //=====================
@@ -167,4 +195,18 @@ function compareRanking(first, second) {
   }
 
   return first.name.localeCompare(second.name);
+}
+
+function compareChallengeVideos(first, second) {
+  const viewsDifference = readCount(second.views) - readCount(first.views);
+  if (viewsDifference !== 0) {
+    return viewsDifference;
+  }
+
+  const likesDifference = readCount(second.likes) - readCount(first.likes);
+  if (likesDifference !== 0) {
+    return likesDifference;
+  }
+
+  return String(second.publishedAt).localeCompare(String(first.publishedAt));
 }

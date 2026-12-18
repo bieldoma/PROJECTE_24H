@@ -3,6 +3,7 @@ import { requireAdmin } from '../auth/auth.middleware.js';
 import {
   createChallengeRecord,
   getChallengeById,
+  getChallengeVideos,
   getChallenges,
   getRanking,
   searchChallenge,
@@ -35,6 +36,14 @@ challengesRouter.get('/challenges', function handleGetChallenges(req, res, next)
 challengesRouter.get('/challenges/:challengeId', function handleGetChallenge(req, res, next) {
   try {
     res.json(getChallengeById(req.params.challengeId));
+  } catch (error) {
+    next(error);
+  }
+});
+
+challengesRouter.get('/challenges/:challengeId/videos', function handleGetChallengeVideos(req, res, next) {
+  try {
+    res.json(getChallengeVideos(req.params.challengeId));
   } catch (error) {
     next(error);
   }
