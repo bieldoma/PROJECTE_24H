@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import AppModal from '../components/app-modal.vue';
 import { useAuthStore } from '../stores/auth.store.js';
 import { useCompaniesStore } from '../stores/companies.store.js';
 import '../assets/company-detail.css';
@@ -12,6 +13,13 @@ const router = useRouter();
 
 const companyId = String(route?.params?.companyId ?? '');
 const deleteError = ref('');
+const editError = ref('');
+const showDeleteModal = ref(false);
+const showEditModal = ref(false);
+const editName = ref('');
+const editHandle = ref('');
+const editDescription = ref('');
+const editThumbnailUrl = ref('');
 
 const challenges = computed(function getCompanyChallenges() {
   const detail = companiesStore.companyDetail;
@@ -22,20 +30,80 @@ const challenges = computed(function getCompanyChallenges() {
   return detail.challenges;
 });
 
+// EL RETORNO DEPENDE DEL ORIGEN: desde un rete se vuelve a sus vídeos, no al listado de empresas.
+const backTo = computed(function getBackTarget() {
+  if (route.query.from === 'challenge') {
+    const challengeId = route.query.challengeId;
+    if (typeof challengeId === 'string' && challengeId !== '') {
+      return `/challenges/${challengeId}/videos`;
+    }
+    return '/challenges';
+  }
+
+  return '/companies';
+});
+
+const backLabel = computed(function getBackLabel() {
+  if (route.query.from === 'challenge') {
+    return 'Tornar a Reptes';
+  }
+
+  return 'Tornar a Empreses';
+});
+
 onMounted(function loadCompanyDetailOnMount() {
   companiesStore.fetchCompanyDetail(companyId);
 });
 
-async function handleDeleteCompany() {
-  deleteError.value = '';
-  const companyName = companiesStore.companyDetail?.name ?? '';
-  const confirmed = window.confirm(`Vols eliminar l’empresa ${companyName}?`);
-  if (!confirmed) {
-    return;
+function openEditModal() {
+  const detail = companiesStore.companyDetail;
+  editName.value = detail?.name ?? '';
+  editHandle.value = detail?.handle ?? '';
+  editDescription.value = detail?.description ?? '';
+  editThumbnailUrl.value = detail?.thumbnailUrl ?? '';
+  editError.value = '';
+  showEditModal.value = true;
+}
+
+function closeEditModal() {
+  showEditModal.value = false;
+  editError.value = '';
+}
+
+async function confirmEditCompany() {
+  editError.value = '';
+  const editableData = {
+    name: editName.value,
+    handle: editHandle.value,
+    description: editDescription.value,
+    thumbnailUrl: editThumbnailUrl.value,
+  };
+
+  try {
+    await companiesStore.updateCompany(companyId, editableData);
+    await companiesStore.fetchCompanyDetail(companyId);
+    closeEditModal();
+  } catch (error) {
+    editError.value = error.message;
   }
+}
+
+function openDeleteModal() {
+  deleteError.value = '';
+  showDeleteModal.value = true;
+}
+
+function closeDeleteModal() {
+  showDeleteModal.value = false;
+  deleteError.value = '';
+}
+
+async function confirmDeleteCompany() {
+  deleteError.value = '';
 
   try {
     await companiesStore.deleteCompany(companyId);
+    closeDeleteModal();
     await router.push('/companies');
   } catch (error) {
     deleteError.value = error.message;
@@ -66,12 +134,12 @@ function formatEndDate(endDate) {
 <template>
   <div class="page company-detail-view">
     <nav class="detail-nav" aria-label="Navegació de l'empresa">
-      <RouterLink class="back-link" to="/companies">
+      <RouterLink class="back-link" :to="backTo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M19 12H5"></path>
           <path d="m12 19-7-7 7-7"></path>
         </svg>
-        Tornar a Empreses
+        {{ backLabel }}
       </RouterLink>
     </nav>
 
@@ -104,11 +172,11 @@ function formatEndDate(endDate) {
       </p>
 
       <div v-if="authStore.isAdmin" class="company-header__actions">
-        <RouterLink class="ds-btn ds-btn--outline" :to="`/companies/${companyId}/edit`">
+        <button type="button" class="ds-btn ds-btn--outline" @click="openEditModal">
           <span class="icon icon--18" data-icon="edit" aria-hidden="true"></span>
           <span>Editar empresa</span>
-        </RouterLink>
-        <button type="button" class="ds-btn ds-btn--outline" @click="handleDeleteCompany">
+        </button>
+        <button type="button" class="ds-btn ds-btn--outline" @click="openDeleteModal">
           <span class="icon icon--18" data-icon="delete" aria-hidden="true"></span>
           <span>Eliminar empresa</span>
         </button>
@@ -116,7 +184,6 @@ function formatEndDate(endDate) {
     </section>
 
     <p v-if="companiesStore.error" class="error-message" role="alert">{{ companiesStore.error }}</p>
-    <p v-if="deleteError" class="error-message" role="alert">{{ deleteError }}</p>
 
     <section v-if="companiesStore.companyDetail" class="card company-challenges">
       <h2 class="company-challenges__title">Reptes en què participa</h2>
@@ -157,4 +224,87 @@ function formatEndDate(endDate) {
       </div>
     </section>
   </div>
+
+  <app-modal v-if="showEditModal" title="Editar empresa" @close="closeEditModal">
+    <form id="company-edit-form" class="company-edit-form" @submit.prevent="confirmEditCompany">
+      <div class="ds-field">
+        <label class="ds-label" for="edit-company-id">Canal de YouTube</label>
+        <input
+          id="edit-company-id"
+          :value="companyId"
+          class="ds-input ds-input--soft"
+          type="text"
+          readonly
+        />
+        <span class="ds-hint">El canal de YouTube no es pot modificar.</span>
+      </div>
+      <div class="ds-field">
+        <label class="ds-label" for="edit-company-name">Nom</label>
+        <input
+          id="edit-company-name"
+          v-model="editName"
+          class="ds-input ds-input--soft"
+          type="text"
+          required
+        />
+      </div>
+      <div class="ds-field">
+        <label class="ds-label" for="edit-company-handle">Handle</label>
+        <input
+          id="edit-company-handle"
+          v-model="editHandle"
+          class="ds-input ds-input--soft"
+          type="text"
+        />
+      </div>
+      <div class="ds-field">
+        <label class="ds-label" for="edit-company-description">Descripció</label>
+        <textarea
+          id="edit-company-description"
+          v-model="editDescription"
+          class="ds-input ds-input--soft"
+          rows="3"
+        ></textarea>
+      </div>
+      <div class="ds-field">
+        <label class="ds-label" for="edit-company-thumbnail-url">URL de la miniatura</label>
+        <input
+          id="edit-company-thumbnail-url"
+          v-model="editThumbnailUrl"
+          class="ds-input ds-input--soft"
+          type="text"
+        />
+      </div>
+    </form>
+    <div v-if="editError" class="ds-alert ds-alert--error company-modal__error">
+      <span class="icon icon--20" data-icon="error" aria-hidden="true"></span>
+      <span role="alert">{{ editError }}</span>
+    </div>
+    <template #footer>
+      <button type="button" class="ds-btn ds-btn--outline" @click="closeEditModal">
+        Cancel·lar
+      </button>
+      <button type="submit" form="company-edit-form" class="ds-btn ds-btn--primary">
+        Guardar
+      </button>
+    </template>
+  </app-modal>
+
+  <app-modal v-if="showDeleteModal" title="Eliminar empresa" @close="closeDeleteModal">
+    <p class="company-modal__message">
+      Vols eliminar l'empresa <strong>{{ companiesStore.companyDetail?.name }}</strong>?
+    </p>
+    <div v-if="deleteError" class="ds-alert ds-alert--error company-modal__error">
+      <span class="icon icon--20" data-icon="error" aria-hidden="true"></span>
+      <span role="alert">{{ deleteError }}</span>
+    </div>
+    <template #footer>
+      <button type="button" class="ds-btn ds-btn--outline" @click="closeDeleteModal">
+        Cancel·lar
+      </button>
+      <button type="button" class="ds-btn ds-btn--primary" @click="confirmDeleteCompany">
+        Eliminar
+      </button>
+    </template>
+  </app-modal>
 </template>

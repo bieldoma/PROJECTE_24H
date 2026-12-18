@@ -214,3 +214,21 @@
     padding-right: var(--space-lg);
   }
 }
+
+/*=====================
+   MODALS D'EMPRESA
+  =====================*/
+
+.company-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.company-modal__message {
+  line-height: 24px;
+}
+
+.company-modal__error {
+  margin-top: var(--space-md);
+}
