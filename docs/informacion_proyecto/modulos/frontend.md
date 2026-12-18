@@ -44,4 +44,4 @@ Las rutas de admin se protegen en el router con la store `auth`; la seguridad re
 
 ## Estado actual
 
-Implementado en T008–T012 (plan 001): router con guard admin, store auth, vistas de login, listado, creación, ranking y empresas en catalán; tests T008–T012 verdes y build correcto. Ampliado en el plan 002: detalle de reto (T005), detalle de empresa (T006) y dashboard admin (T007), con tests `T005`–`T007` y E2E `INT-002` verdes.
+Implementado en T008–T012 (plan 001): router con guard admin, store auth, vistas de login, listado, creación, ranking y empresas en catalán; tests T008–T012 verdes y build correcto. Ampliado en el plan 002: detalle de reto (T005), detalle de empresa (T006) y dashboard admin (T007), con tests `T005`–`T007` y E2E `INT-002` verdes. Ampliado en el plan 003: desplegable de materiales en catalán (T001) y retos de empresa como tarjetas clicables a `/challenges/:id/videos` (T002).

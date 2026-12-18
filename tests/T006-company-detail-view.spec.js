@@ -137,31 +137,32 @@ describe('T006 vista detalle de empresa', function describeDetailView() {
     expect(backLink).toBeDefined();
     expect(backLink.attributes('href')).toBe('/companies');
 
-    const rows = wrapper.findAll('tbody tr');
-    expect(rows).toHaveLength(2);
+    expect(wrapper.find('table').exists()).toBe(false);
+    const cards = wrapper.findAll('.challenge-card');
+    expect(cards).toHaveLength(2);
 
-    const firstRow = rows[0];
-    const firstLink = firstRow.find('td a');
-    expect(firstLink.text()).toBe('#reciclatge');
-    expect(firstLink.attributes('href')).toBe('/challenges/ch2/videos');
-    expect(firstRow.text()).toContain('plàstic');
-    expect(firstRow.text()).toContain('2026-11-30');
-    expect(firstRow.text()).toContain('1500');
-    expect(firstRow.text()).toContain('120');
-    expect(firstRow.text()).toContain('3');
-    expect(firstRow.find('.winner-badge').exists()).toBe(true);
-    expect(firstRow.text()).toContain('Guanyador');
+    const firstCard = cards[0];
+    expect(firstCard.element.tagName).toBe('A');
+    expect(firstCard.attributes('href')).toBe('/challenges/ch2/videos');
+    expect(firstCard.find('.challenge-card__hashtag').text()).toBe('#reciclatge');
+    expect(firstCard.text()).toContain('plàstic');
+    expect(firstCard.text()).toContain('2026-11-30');
+    expect(firstCard.text()).toContain('1500');
+    expect(firstCard.text()).toContain('120');
+    expect(firstCard.text()).toContain('3');
+    expect(firstCard.find('.winner-badge').exists()).toBe(true);
+    expect(firstCard.text()).toContain('Guanyador');
 
-    const secondRow = rows[1];
-    const secondLink = secondRow.find('td a');
-    expect(secondLink.text()).toBe('#vidre');
-    expect(secondLink.attributes('href')).toBe('/challenges/ch1/videos');
-    expect(secondRow.text()).toContain('vidre');
-    expect(secondRow.text()).toContain('2026-12-31');
-    expect(secondRow.text()).toContain('400');
-    expect(secondRow.text()).toContain('20');
-    expect(secondRow.find('.winner-badge').exists()).toBe(false);
-    expect(secondRow.text()).not.toContain('Guanyador');
+    const secondCard = cards[1];
+    expect(secondCard.element.tagName).toBe('A');
+    expect(secondCard.attributes('href')).toBe('/challenges/ch1/videos');
+    expect(secondCard.find('.challenge-card__hashtag').text()).toBe('#vidre');
+    expect(secondCard.text()).toContain('vidre');
+    expect(secondCard.text()).toContain('2026-12-31');
+    expect(secondCard.text()).toContain('400');
+    expect(secondCard.text()).toContain('20');
+    expect(secondCard.find('.winner-badge').exists()).toBe(false);
+    expect(secondCard.text()).not.toContain('Guanyador');
     expect(wrapper.text()).not.toContain('No participa en cap repte.');
   });
 
@@ -177,6 +178,8 @@ describe('T006 vista detalle de empresa', function describeDetailView() {
 
     expect(wrapper.text()).toContain('No participa en cap repte.');
     expect(wrapper.find('table').exists()).toBe(false);
+    expect(wrapper.find('.challenge-card').exists()).toBe(false);
+    expect(wrapper.find('.empty-state').exists()).toBe(true);
     expect(wrapper.find('.company-header__wins-value').text()).toBe('0');
   });
 

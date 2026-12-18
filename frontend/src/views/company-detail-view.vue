@@ -89,37 +89,27 @@ function formatEndDate(endDate) {
     <section v-if="companiesStore.companyDetail" class="card company-challenges">
       <h2 class="company-challenges__title">Reptes en què participa</h2>
 
-      <template v-if="challenges.length > 0">
-        <div class="company-challenges__table-wrap">
-          <table class="company-challenges__table">
-            <thead>
-              <tr>
-                <th scope="col">Repte</th>
-                <th scope="col">Material</th>
-                <th scope="col">Data límit</th>
-                <th scope="col" class="num-col">Visites</th>
-                <th scope="col" class="num-col">M'agrada</th>
-                <th scope="col" class="num-col">Vídeos</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="challenge in challenges" :key="challenge.challengeId">
-                <td class="company-challenges__challenge">
-                  <RouterLink :to="`/challenges/${challenge.challengeId}/videos`">
-                    {{ challenge.hashtag }}
-                  </RouterLink>
-                  <span v-if="challenge.won" class="badge winner-badge">Guanyador</span>
-                </td>
-                <td>{{ challenge.material }}</td>
-                <td>{{ formatEndDate(challenge.endDate) }}</td>
-                <td class="num-cell">{{ challenge.totalViews }}</td>
-                <td class="num-cell">{{ challenge.totalLikes }}</td>
-                <td class="num-cell">{{ challenge.videoCount }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </template>
+      <div v-if="challenges.length > 0" class="company-challenges__grid">
+        <RouterLink
+          v-for="challenge in challenges"
+          :key="challenge.challengeId"
+          class="challenge-card"
+          :to="`/challenges/${challenge.challengeId}/videos`"
+          :aria-label="`Veure els vídeos de ${challenge.hashtag}`"
+        >
+          <span class="challenge-card__header">
+            <span class="challenge-card__hashtag">{{ challenge.hashtag }}</span>
+            <span v-if="challenge.won" class="badge winner-badge">Guanyador</span>
+          </span>
+          <span class="challenge-card__material">Material: {{ challenge.material }}</span>
+          <span class="challenge-card__date">Data límit: {{ formatEndDate(challenge.endDate) }}</span>
+          <span class="challenge-card__stats">
+            <span>Visites: {{ challenge.totalViews }}</span>
+            <span>M'agrada: {{ challenge.totalLikes }}</span>
+            <span>Vídeos: {{ challenge.videoCount }}</span>
+          </span>
+        </RouterLink>
+      </div>
       <div v-else class="empty-state">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 21h18"></path>
