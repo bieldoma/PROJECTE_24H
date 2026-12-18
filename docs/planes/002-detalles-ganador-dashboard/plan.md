@@ -73,7 +73,7 @@ En las tareas de código el orquestador encarga implementador (código y commit)
 | T004 | Backend: dashboard y montaje de la ruta en `index.js`. | implementador (tester + revisor) | [004](specs/004_dashboard.md) | `GET /api/dashboard` solo admin con contadores y listas. | hecha |
 | T005 | Frontend: vista detalle de reto con vídeos y ganador. | implementador (tester + revisor) | [005](specs/005_frontend-detalle-reto.md) | Ruta `/challenges/:id/videos`, vídeos, enlaces, ganador y Cercar admin. | hecha |
 | T006 | Frontend: vista detalle de empresa. | implementador (tester + revisor) | [006](specs/006_frontend-detalle-empresa.md) | Ruta `/companies/:id`, empresa, victorias y retos; enlace desde tarjeta. | hecha |
-| T007 | Frontend: vista dashboard admin. | implementador (tester + revisor) | [007](specs/007_frontend-dashboard.md) | Ruta `/dashboard` admin, contadores y listas; enlace solo admin. | pendiente |
+| T007 | Frontend: vista dashboard admin. | implementador (tester + revisor) | [007](specs/007_frontend-dashboard.md) | Ruta `/dashboard` admin, contadores y listas; enlace solo admin. | hecha |
 | T008 | Tests E2E del sprint 2 con Playwright MCP. | tester (revisor) | [008](specs/008_e2e-sprint2.md) | Flujo del sprint 2 verde con datos temporales y YouTube mockeado. | pendiente |
 
 ## Modelos por rol
