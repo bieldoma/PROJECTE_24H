@@ -5,7 +5,7 @@ import {
   deleteChallengeRecord,
   getChallengeById,
   getChallengeVideos,
-  getChallenges,
+  getChallengesPage,
   getRanking,
   searchChallenge,
   updateChallengeRecord,
@@ -49,7 +49,7 @@ challengesRouter.delete('/challenges/:challengeId', requireAdmin, function handl
 
 challengesRouter.get('/challenges', function handleGetChallenges(req, res, next) {
   try {
-    res.json(getChallenges(req.query.hashtag));
+    res.json(getChallengesPage(req.query.hashtag, req.query.page, req.query.limit));
   } catch (error) {
     next(error);
   }

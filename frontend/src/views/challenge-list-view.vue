@@ -15,12 +15,20 @@ onMounted(function loadChallengesOnMount() {
 });
 
 function applyHashtagFilter() {
-  challengesStore.fetchChallenges(hashtagFilter.value);
+  challengesStore.fetchChallenges(hashtagFilter.value, 1);
 }
 
 function resetFilter() {
   hashtagFilter.value = '';
-  challengesStore.fetchChallenges('');
+  challengesStore.fetchChallenges('', 1);
+}
+
+function goToPreviousPage() {
+  challengesStore.fetchChallenges(hashtagFilter.value, challengesStore.page - 1);
+}
+
+function goToNextPage() {
+  challengesStore.fetchChallenges(hashtagFilter.value, challengesStore.page + 1);
 }
 </script>
 
@@ -112,5 +120,11 @@ function resetFilter() {
         <ChallengeCard :challenge="challenge" :index="index" />
       </li>
     </ul>
+
+    <nav v-if="challengesStore.totalPages > 0" class="challenge-pagination" aria-label="Paginació de reptes">
+      <button type="button" class="ds-btn ds-btn--outline" :disabled="challengesStore.page <= 1" @click="goToPreviousPage">Anterior</button>
+      <span class="challenge-pagination__info">Pàgina {{ challengesStore.page }} de {{ challengesStore.totalPages }}</span>
+      <button type="button" class="ds-btn ds-btn--outline" :disabled="challengesStore.page >= challengesStore.totalPages" @click="goToNextPage">Següent</button>
+    </nav>
   </main>
 </template>

@@ -87,6 +87,40 @@ export function getChallenges(hashtagFilter) {
   });
 }
 
+// EL LISTADO PÚBLICO PAGINA Y ORDENA ACTIVOS ANTES QUE CADUCADOS; EL DASHBOARD SIGUE USANDO getChallenges.
+export function getChallengesPage(hashtagFilter, pageValue, limitValue) {
+  const page = parseIntegerQuery(pageValue, 'page', 1, Number.MAX_SAFE_INTEGER);
+  const limit = parseIntegerQuery(limitValue, 'limit', 10, 50);
+  const now = Date.now();
+  const challenges = listChallenges();
+  const normalizedFilter = normalizeHashtag(hashtagFilter);
+
+  let filteredChallenges = challenges;
+  if (normalizedFilter !== null) {
+    filteredChallenges = challenges.filter(function matchesHashtag(challenge) {
+      return challenge.hashtag === normalizedFilter;
+    });
+  }
+
+  const sortedChallenges = filteredChallenges.slice().sort(function compareForListing(first, second) {
+    return compareChallengesForListing(first, second, now);
+  });
+
+  const startIndex = (page - 1) * limit;
+  const pageChallenges = sortedChallenges.slice(startIndex, startIndex + limit);
+  const items = pageChallenges.map(function resolveWinner(challenge) {
+    return saveWinnerIfFinished(challenge);
+  });
+
+  return {
+    items,
+    total: sortedChallenges.length,
+    page,
+    limit,
+    totalPages: Math.ceil(sortedChallenges.length / limit),
+  };
+}
+
 export function getChallengeById(challengeId) {
   const challenge = findChallengeById(challengeId);
 
@@ -266,6 +300,65 @@ function normalizeHashtag(hashtag) {
   }
 
   return `#${normalized}`;
+}
+
+const INTEGER_PATTERN = /^\d+$/;
+
+// LOS PARÁMETROS LLEGAN COMO TEXTO: SOLO SE ACEPTAN ENTEROS DECIMALES DENTRO DEL RANGO.
+function parseIntegerQuery(value, fieldName, defaultValue, maximum) {
+  if (value === undefined) {
+    return defaultValue;
+  }
+
+  if (typeof value !== 'string' || !INTEGER_PATTERN.test(value)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', `Invalid ${fieldName}`);
+  }
+
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > maximum) {
+    throw new HttpError(400, 'VALIDATION_ERROR', `Invalid ${fieldName}`);
+  }
+
+  return parsed;
+}
+
+function readEndTime(endDate) {
+  const endTime = new Date(endDate).getTime();
+  if (Number.isFinite(endTime)) {
+    return endTime;
+  }
+
+  return 0;
+}
+
+function compareChallengesForListing(first, second, now) {
+  const firstEndTime = readEndTime(first.endDate);
+  const secondEndTime = readEndTime(second.endDate);
+  const firstIsActive = firstEndTime > now;
+  const secondIsActive = secondEndTime > now;
+
+  if (firstIsActive !== secondIsActive) {
+    if (firstIsActive) {
+      return -1;
+    }
+
+    return 1;
+  }
+
+  if (firstEndTime !== secondEndTime) {
+    if (firstIsActive) {
+      return firstEndTime - secondEndTime;
+    }
+
+    return secondEndTime - firstEndTime;
+  }
+
+  const createdDifference = String(second.createdAt).localeCompare(String(first.createdAt));
+  if (createdDifference !== 0) {
+    return createdDifference;
+  }
+
+  return String(first.challengeId).localeCompare(String(second.challengeId));
 }
 
 function readCount(value) {
