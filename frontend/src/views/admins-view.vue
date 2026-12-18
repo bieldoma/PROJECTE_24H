@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
+import AppModal from '../components/app-modal.vue';
 import { useAdminsStore } from '../stores/admins.store.js';
 import { useAuthStore } from '../stores/auth.store.js';
 import '../assets/admins.css';
@@ -9,6 +10,8 @@ const authStore = useAuthStore();
 
 const email = ref('');
 const password = ref('');
+const adminToDelete = ref(null);
+const deleteError = ref('');
 
 onMounted(function loadAdminsOnMount() {
   adminsStore.fetchAdmins();
@@ -23,11 +26,30 @@ function handleCreateAdmin() {
   adminsStore.createAdmin(email.value, password.value);
 }
 
-function handleDeleteAdmin(admin) {
-  const confirmed = window.confirm(`Vols eliminar ${admin.email}?`);
-  if (confirmed) {
-    adminsStore.deleteAdmin(admin.userId);
+function openDeleteModal(admin) {
+  adminToDelete.value = admin;
+  deleteError.value = '';
+}
+
+function closeDeleteModal() {
+  adminToDelete.value = null;
+  deleteError.value = '';
+}
+
+// LA STORE YA RECARGA LA LISTA: aquí solo se lee su error para mostrarlo dentro del modal.
+async function confirmDeleteAdmin() {
+  deleteError.value = '';
+  const admin = adminToDelete.value;
+  if (admin === null) {
+    return;
   }
+
+  await adminsStore.deleteAdmin(admin.userId);
+  if (adminsStore.error !== '') {
+    deleteError.value = adminsStore.error;
+    return;
+  }
+  closeDeleteModal();
 }
 </script>
 
@@ -84,7 +106,7 @@ function handleDeleteAdmin(admin) {
             type="button"
             class="ds-btn ds-btn--outline admins-list__delete"
             :disabled="isOwnAdmin(admin)"
-            @click="handleDeleteAdmin(admin)"
+            @click="openDeleteModal(admin)"
           >
             Eliminar
           </button>
@@ -95,4 +117,32 @@ function handleDeleteAdmin(admin) {
       </div>
     </section>
   </main>
+
+  <app-modal v-if="adminToDelete" title="Eliminar administrador" @close="closeDeleteModal">
+    <p class="admins-delete-modal__message">
+      Vols eliminar l'administrador <strong>{{ adminToDelete.email }}</strong>?
+    </p>
+    <div v-if="deleteError" class="ds-alert ds-alert--error admins-delete-modal__error">
+      <span class="icon icon--20" data-icon="error" aria-hidden="true"></span>
+      <span role="alert">{{ deleteError }}</span>
+    </div>
+    <template #footer>
+      <button type="button" class="ds-btn ds-btn--outline" @click="closeDeleteModal">
+        Cancel·lar
+      </button>
+      <button type="button" class="ds-btn ds-btn--primary" @click="confirmDeleteAdmin">
+        Eliminar
+      </button>
+    </template>
+  </app-modal>
 </template>
+
+<style scoped>
+.admins-delete-modal__message {
+  line-height: 24px;
+}
+
+.admins-delete-modal__error {
+  margin-top: var(--space-md);
+}
+</style>
