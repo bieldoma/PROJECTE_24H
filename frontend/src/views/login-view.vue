@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth.store.js';
+import '../assets/login.css';
 
 const authStore = useAuthStore();
 const router = useRouter();
@@ -38,25 +39,89 @@ async function handleRegister() {
 </script>
 
 <template>
-  <section class="auth-view">
-    <h2>Iniciar sessió</h2>
-    <form @submit.prevent="handleLogin">
-      <label for="login-email">Correu electrònic</label>
-      <input id="login-email" v-model="loginEmail" type="email" required />
-      <label for="login-password">Contrasenya</label>
-      <input id="login-password" v-model="loginPassword" type="password" required />
-      <button type="submit">Iniciar sessió</button>
-    </form>
-
-    <h2>Registrar administrador</h2>
-    <form @submit.prevent="handleRegister">
-      <label for="register-email">Correu electrònic</label>
-      <input id="register-email" v-model="registerEmail" type="email" required />
-      <label for="register-password">Contrasenya</label>
-      <input id="register-password" v-model="registerPassword" type="password" required />
-      <button type="submit">Registrar-se</button>
-    </form>
+  <section class="auth-view page">
+    <header class="auth-intro">
+      <h1 class="auth-intro__title">Accés de l'administrador</h1>
+      <p class="auth-intro__subtitle">
+        Inicia sessió per crear nous reptes o executar cerques de vídeos a YouTube.
+      </p>
+    </header>
 
     <p v-if="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
+
+    <div class="auth-grid">
+      <section class="card auth-card" aria-labelledby="auth-login-title">
+        <header class="auth-card__header">
+          <h2 id="auth-login-title" class="auth-card__title">Iniciar sessió</h2>
+          <p class="auth-card__desc">Accés habitual amb el compte d'administrador únic.</p>
+        </header>
+
+        <form class="auth-card__form" @submit.prevent="handleLogin">
+          <div class="field">
+            <label for="login-email">Correu electrònic</label>
+            <input
+              id="login-email"
+              v-model="loginEmail"
+              class="input"
+              type="email"
+              placeholder="admin@prohima.cat"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="login-password">Contrasenya</label>
+            <input
+              id="login-password"
+              v-model="loginPassword"
+              class="input"
+              type="password"
+              placeholder="••••••••••••"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit">Iniciar sessió</button>
+        </form>
+      </section>
+
+      <section class="card auth-card auth-card--secondary" aria-labelledby="auth-register-title">
+        <header class="auth-card__header">
+          <span class="badge">Ús excepcional</span>
+          <h2 id="auth-register-title" class="auth-card__title">Registrar administrador</h2>
+          <p class="auth-card__desc">
+            Utilitza aquest formulari només si encara no existeix cap compte d'administrador al sistema.
+          </p>
+        </header>
+
+        <form class="auth-card__form" @submit.prevent="handleRegister">
+          <div class="field">
+            <label for="register-email">Correu electrònic</label>
+            <input
+              id="register-email"
+              v-model="registerEmail"
+              class="input"
+              type="email"
+              placeholder="admin@prohima.cat"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="register-password">Contrasenya</label>
+            <input
+              id="register-password"
+              v-model="registerPassword"
+              class="input"
+              type="password"
+              placeholder="Mínim 8 caràcters"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-secondary auth-submit">Registrar-se</button>
+        </form>
+      </section>
+    </div>
   </section>
 </template>
