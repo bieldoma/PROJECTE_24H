@@ -29,4 +29,4 @@ Lectura pública.
 
 ## Estado actual
 
-No implementado.
+Implementado en T003 (plan 001): `GET /api/materials` lee `data/materials.json` en cada petición; tests `tests/T003-materials-api.test.js` verdes.

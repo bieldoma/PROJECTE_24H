@@ -41,4 +41,4 @@ Las rutas de admin se protegen en el router con la store `auth`; la seguridad re
 
 ## Estado actual
 
-No implementado.
+Implementado en T008–T012 (plan 001): router con guard admin, store auth, vistas de login, listado, creación, ranking y empresas en catalán; tests T008–T012 verdes y build correcto.

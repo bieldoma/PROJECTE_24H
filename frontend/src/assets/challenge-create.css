@@ -1,0 +1,106 @@
+/*=====================
+   CREAR REPTE
+ =====================*/
+
+.challenge-create-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-xs);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.back-link:hover {
+  color: var(--navy);
+}
+
+.back-link svg {
+  width: 18px;
+  height: 18px;
+}
+
+.challenge-create-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.challenge-create-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.challenge-create-header .badge {
+  align-self: flex-start;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.challenge-create-header .badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+.challenge-create-header h1 {
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.25px;
+}
+
+.challenge-create-intro {
+  color: var(--on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.challenge-create-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.challenge-create-form .field label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.field-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--teal);
+}
+
+.challenge-create-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-md);
+  padding-top: var(--space-sm);
+}
+
+@media (max-width: 640px) {
+  .challenge-create-card {
+    padding: var(--space-lg);
+  }
+
+  .challenge-create-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

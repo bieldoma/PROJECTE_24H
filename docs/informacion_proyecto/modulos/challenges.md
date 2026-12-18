@@ -42,4 +42,4 @@ Lectura pública; creación y búsqueda solo admin.
 
 ## Estado actual
 
-No implementado.
+Implementado en T007 (plan 001) junto con la búsqueda de youtube (T006): creación con validaciones, listado/filtro, detalle, búsqueda y ranking; tests `tests/T007-challenges-api.test.js` verdes.
