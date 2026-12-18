@@ -8,6 +8,7 @@ export const useChallengesStore = defineStore('challenges', {
       materials: [],
       currentChallenge: null,
       ranking: [],
+      videos: [],
       searchResult: null,
       loading: false,
       error: '',
@@ -71,6 +72,19 @@ export const useChallengesStore = defineStore('challenges', {
       } catch (error) {
         this.error = error.message;
         this.ranking = [];
+      }
+    },
+
+    async fetchChallengeVideos(challengeId) {
+      this.error = '';
+
+      try {
+        const encodedId = encodeURIComponent(challengeId);
+        const videos = await apiFetch(`/challenges/${encodedId}/videos`);
+        this.videos = videos ?? [];
+      } catch (error) {
+        this.error = error.message;
+        this.videos = [];
       }
     },
 

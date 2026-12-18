@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '../stores/auth.store.js';
 import ChallengeCreateView from '../views/challenge-create-view.vue';
+import ChallengeDetailView from '../views/challenge-detail-view.vue';
 import ChallengeListView from '../views/challenge-list-view.vue';
 import ChallengeRankingView from '../views/challenge-ranking-view.vue';
 import CompanyListView from '../views/company-list-view.vue';
@@ -15,6 +16,11 @@ export const routes = [
     name: 'challenge-create',
     component: ChallengeCreateView,
     meta: { requiresAdmin: true },
+  },
+  {
+    path: '/challenges/:challengeId/videos',
+    name: 'challenge-detail',
+    component: ChallengeDetailView,
   },
   {
     path: '/challenges/:challengeId',

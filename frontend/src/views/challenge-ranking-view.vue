@@ -93,8 +93,18 @@ function formatEndDate(endDate) {
       </div>
 
       <div class="challenge-header__actions">
+        <RouterLink class="btn btn-secondary" :to="`/challenges/${challengeId}/videos`">Veure vídeos</RouterLink>
         <button v-if="authStore.isAdmin" type="button" class="btn btn-primary challenge-search-button" @click="handleSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>Cercar</button>
       </div>
+    </section>
+
+    <section v-if="challengesStore.currentChallenge?.winner" class="card winner-card">
+      <p class="winner-card__label">Guanyador</p>
+      <h3 class="winner-card__name">
+        <RouterLink :to="`/companies/${challengesStore.currentChallenge.winner.companyId}`">
+          {{ challengesStore.currentChallenge.winner.name }}
+        </RouterLink>
+      </h3>
     </section>
 
     <p v-if="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
