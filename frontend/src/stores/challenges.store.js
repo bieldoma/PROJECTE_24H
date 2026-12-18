@@ -77,6 +77,21 @@ export const useChallengesStore = defineStore('challenges', {
       });
     },
 
+    async updateChallenge(challengeId, challengeData) {
+      const encodedId = encodeURIComponent(challengeId);
+      return apiFetch(`/challenges/${encodedId}`, {
+        method: 'PUT',
+        body: challengeData,
+      });
+    },
+
+    async deleteChallenge(challengeId) {
+      const encodedId = encodeURIComponent(challengeId);
+      return apiFetch(`/challenges/${encodedId}`, {
+        method: 'DELETE',
+      });
+    },
+
     async fetchChallenge(challengeId) {
       this.error = '';
 

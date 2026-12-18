@@ -3,6 +3,7 @@ import { useAuthStore } from '../stores/auth.store.js';
 import AdminsView from '../views/admins-view.vue';
 import ChallengeCreateView from '../views/challenge-create-view.vue';
 import ChallengeDetailView from '../views/challenge-detail-view.vue';
+import ChallengeEditView from '../views/challenge-edit-view.vue';
 import ChallengeListView from '../views/challenge-list-view.vue';
 import ChallengeRankingView from '../views/challenge-ranking-view.vue';
 import CompanyDetailView from '../views/company-detail-view.vue';
@@ -23,6 +24,12 @@ export const routes = [
     path: '/challenges/new',
     name: 'challenge-create',
     component: ChallengeCreateView,
+    meta: { requiresAdmin: true },
+  },
+  {
+    path: '/challenges/:challengeId/edit',
+    name: 'challenge-edit',
+    component: ChallengeEditView,
     meta: { requiresAdmin: true },
   },
   {

@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth.store.js';
 import { useChallengesStore } from '../stores/challenges.store.js';
 import '../assets/challenge-detail.css';
@@ -8,6 +8,7 @@ import '../assets/challenge-detail.css';
 const authStore = useAuthStore();
 const challengesStore = useChallengesStore();
 const route = useRoute();
+const router = useRouter();
 
 const challengeId = String(route?.params?.challengeId ?? '');
 const searchSummary = ref('');
@@ -34,6 +35,22 @@ async function handleSearch() {
 
   searchSummary.value = buildSearchSummary(challengesStore.searchResult);
   await loadChallengeAndVideos();
+}
+
+async function handleDeleteChallenge() {
+  errorMessage.value = '';
+
+  const confirmed = window.confirm('Vols eliminar el repte? Aquesta acció no es pot desfer.');
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+    await challengesStore.deleteChallenge(challengeId);
+    await router.push('/challenges');
+  } catch (error) {
+    errorMessage.value = error.message;
+  }
 }
 
 function buildSearchSummary(result) {
@@ -97,6 +114,21 @@ function formatEndDate(endDate) {
 
       <div class="challenge-header__actions">
         <button v-if="authStore.isAdmin" type="button" class="btn btn-primary" @click="handleSearch">Cercar</button>
+        <RouterLink
+          v-if="authStore.isAdmin"
+          class="ds-btn ds-btn--outline"
+          :to="`/challenges/${challengeId}/edit`"
+        >
+          Editar repte
+        </RouterLink>
+        <button
+          v-if="authStore.isAdmin"
+          type="button"
+          class="ds-btn ds-btn--outline"
+          @click="handleDeleteChallenge"
+        >
+          Eliminar repte
+        </button>
       </div>
     </section>
 
