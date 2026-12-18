@@ -125,9 +125,15 @@ describe('T006 vista detalle de empresa', function describeDetailView() {
     expect(header.find('h1').text()).toBe('Reciclatges SA');
     expect(header.text()).toContain('@reciclatges');
     expect(header.text()).toContain('Empresa de reciclatge');
+    expect(header.find('.company-hero__desc').text()).toBe('Empresa de reciclatge');
     expect(header.find('img').attributes('src')).toBe('https://example.test/reciclatges.png');
     expect(header.text()).toContain('Victòries');
     expect(header.find('.company-header__wins-value').text()).toBe('1');
+    const summaryValues = header.findAll('.company-summary__value').map(function readValue(cell) {
+      return cell.text();
+    });
+    expect(header.findAll('.company-summary__cell')).toHaveLength(3);
+    expect(summaryValues).toEqual(['2', '1900', '4']);
 
     const backLink = wrapper
       .findAll('a')
@@ -145,6 +151,7 @@ describe('T006 vista detalle de empresa', function describeDetailView() {
     expect(firstCard.element.tagName).toBe('A');
     expect(firstCard.attributes('href')).toBe('/challenges/ch2/videos');
     expect(firstCard.find('.challenge-card__hashtag').text()).toBe('#reciclatge');
+    expect(firstCard.find('.challenge-card__material').text()).toBe('plàstic');
     expect(firstCard.text()).toContain('plàstic');
     expect(firstCard.text()).toContain('2026-11-30');
     expect(firstCard.text()).toContain('1500');
@@ -157,6 +164,7 @@ describe('T006 vista detalle de empresa', function describeDetailView() {
     expect(secondCard.element.tagName).toBe('A');
     expect(secondCard.attributes('href')).toBe('/challenges/ch1/videos');
     expect(secondCard.find('.challenge-card__hashtag').text()).toBe('#vidre');
+    expect(secondCard.find('.challenge-card__material').text()).toBe('vidre');
     expect(secondCard.text()).toContain('vidre');
     expect(secondCard.text()).toContain('2026-12-31');
     expect(secondCard.text()).toContain('400');

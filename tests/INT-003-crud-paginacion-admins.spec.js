@@ -237,7 +237,7 @@ test.describe('INT-003 CRUD, paginación y administradores', function describePl
     await expect(page).toHaveURL(/\/companies\/co-nova$/);
     await expect(page.getByRole('heading', { name: 'Empresa Nova' })).toBeVisible();
     await expect(page.locator('.company-header__handle')).toHaveText('@empresanova');
-    await expect(page.locator('.company-header__description')).toHaveText('Descripció inicial');
+    await expect(page.locator('.company-hero__desc')).toHaveText('Descripció inicial');
 
     async function openCompanyEditModal() {
       await page.getByRole('button', { name: 'Editar empresa' }).click();
@@ -259,7 +259,7 @@ test.describe('INT-003 CRUD, paginación y administradores', function describePl
     await expect(page.getByRole('dialog', { name: 'Editar empresa' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Empresa Nova Editada' })).toBeVisible();
     await expect(page.locator('.company-header__handle')).toHaveText('@novacanal');
-    await expect(page.locator('.company-header__description')).toHaveText('Descripció editada');
+    await expect(page.locator('.company-hero__desc')).toHaveText('Descripció editada');
 
     async function openCompanyDeleteModal() {
       await page.getByRole('button', { name: 'Eliminar empresa' }).click();
