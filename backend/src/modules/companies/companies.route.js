@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getCompanies, getCompanyById } from './companies.service.js';
+import { getCompanies, getCompanyById, getCompanyDetail } from './companies.service.js';
 
 //=====================
 // RUTA DE EMPRESAS
@@ -16,6 +16,14 @@ companiesRouter.get('/companies', function handleGetCompanies(req, res, next) {
     }
 
     res.json(getCompanies(searchText));
+  } catch (error) {
+    next(error);
+  }
+});
+
+companiesRouter.get('/companies/:companyId/detail', function handleGetCompanyDetail(req, res, next) {
+  try {
+    res.json(getCompanyDetail(req.params.companyId));
   } catch (error) {
     next(error);
   }
