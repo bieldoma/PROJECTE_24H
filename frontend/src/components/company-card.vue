@@ -17,7 +17,9 @@ defineProps({
         </span>
       </div>
       <div class="company-card__identity">
-        <h2 class="company-card__name">{{ company.name }}</h2>
+        <h2 class="company-card__name">
+          <RouterLink :to="`/companies/${company.companyId}`">{{ company.name }}</RouterLink>
+        </h2>
         <p v-if="company.handle" class="company-card__handle">{{ company.handle }}</p>
       </div>
     </header>

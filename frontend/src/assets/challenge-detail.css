@@ -1,0 +1,289 @@
+/*=====================
+   ESTRUCTURA DE LA PÀGINA
+  =====================*/
+
+.challenge-detail-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.detail-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.back-link,
+.ranking-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.back-link:hover,
+.ranking-link:hover {
+  color: var(--navy);
+}
+
+.back-link svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/*=====================
+   CAPÇALERA DEL REPTE
+  =====================*/
+
+.challenge-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.challenge-header__accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--navy);
+  color: var(--mint);
+}
+
+.challenge-header__body {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.challenge-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.challenge-header__deadline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.challenge-header__deadline svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.challenge-header h2 {
+  color: var(--navy);
+  font-size: clamp(32px, 6vw, 48px);
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.challenge-header__hint {
+  color: var(--on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.challenge-header__actions {
+  display: flex;
+  gap: var(--space-md);
+  margin-left: auto;
+}
+
+/*=====================
+   GUANYADOR
+  =====================*/
+
+.winner-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg) var(--space-xl);
+  border-color: var(--primary);
+  background: var(--primary-container);
+}
+
+.winner-card__label {
+  color: var(--on-primary-container);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.25px;
+  text-transform: uppercase;
+}
+
+.winner-card__name {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.winner-card__stats {
+  color: var(--on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/*=====================
+   TAULA DE VÍDEOS
+  =====================*/
+
+.videos-card {
+  overflow: hidden;
+}
+
+.videos-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.videos-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.videos-table th {
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--outline);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.25px;
+  white-space: nowrap;
+}
+
+.videos-table th.num-col,
+.videos-table td.num-col {
+  text-align: right;
+}
+
+.videos-table td {
+  padding: var(--space-md) var(--space-lg);
+  color: var(--on-surface);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.videos-table tbody tr {
+  border-top: 1px solid var(--outline);
+}
+
+.videos-table tbody tr:first-child {
+  border-top: 0;
+}
+
+.video-title-cell {
+  min-width: 240px;
+  overflow-wrap: anywhere;
+}
+
+.video-title-cell a {
+  font-weight: 600;
+}
+
+.company-cell a {
+  white-space: nowrap;
+}
+
+.num-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+.short-badge {
+  margin-left: var(--space-sm);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+/*=====================
+   ESTAT BUIT
+  =====================*/
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-section) var(--space-lg);
+  text-align: center;
+}
+
+.empty-state svg {
+  width: 40px;
+  height: 40px;
+  color: var(--primary);
+}
+
+.empty-state__title {
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.empty-state__hint {
+  max-width: 520px;
+  color: var(--on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/*=====================
+   MÒBIL
+  =====================*/
+
+@media (max-width: 640px) {
+  .challenge-header {
+    padding: var(--space-lg);
+  }
+
+  .challenge-header__accent {
+    display: none;
+  }
+
+  .challenge-header h2 {
+    font-size: 32px;
+    line-height: 38px;
+  }
+
+  .winner-card {
+    padding: var(--space-lg);
+  }
+
+  .videos-table th,
+  .videos-table td {
+    padding: 12px var(--space-md);
+  }
+
+  .empty-state {
+    padding: var(--space-xl) var(--space-md);
+  }
+}

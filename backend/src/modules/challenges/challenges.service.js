@@ -5,7 +5,12 @@ import { findCompanyById } from '../companies/companies.repo.js';
 import { listMaterials } from '../materials/materials.repo.js';
 import { listVideosByChallenge } from '../youtube/videos.repo.js';
 import { searchForChallenge } from '../youtube/youtube.service.js';
-import { createChallenge, findChallengeById, listChallenges } from './challenges.repo.js';
+import {
+  createChallenge,
+  findChallengeById,
+  listChallenges,
+  updateChallengeWinner,
+} from './challenges.repo.js';
 
 //=====================
 // SERVICIO DE RETOS
@@ -40,6 +45,7 @@ export function createChallengeRecord(body, createdBy) {
     createdBy,
     createdAt: new Date().toISOString(),
     lastSearchAt: null,
+    winner: null,
   };
 
   createChallenge(challenge);
@@ -58,8 +64,12 @@ export function getChallenges(hashtagFilter) {
     });
   }
 
-  return filteredChallenges.sort(function compareByCreatedAt(first, second) {
+  const sortedChallenges = filteredChallenges.sort(function compareByCreatedAt(first, second) {
     return second.createdAt.localeCompare(first.createdAt);
+  });
+
+  return sortedChallenges.map(function resolveWinner(challenge) {
+    return saveWinnerIfFinished(challenge);
   });
 }
 
@@ -70,7 +80,7 @@ export function getChallengeById(challengeId) {
     throw new HttpError(404, 'NOT_FOUND', 'Challenge not found');
   }
 
-  return challenge;
+  return saveWinnerIfFinished(challenge);
 }
 
 export async function searchChallenge(challengeId) {
@@ -82,6 +92,89 @@ export async function searchChallenge(challengeId) {
 export function getRanking(challengeId) {
   getChallengeById(challengeId);
 
+  return collectRankingEntries(challengeId).map(function addPosition(entry, index) {
+    return {
+      position: index + 1,
+      companyId: entry.companyId,
+      name: entry.name,
+      handle: entry.handle,
+      thumbnailUrl: entry.thumbnailUrl,
+      totalViews: entry.totalViews,
+      totalLikes: entry.totalLikes,
+      videoCount: entry.videoCount,
+    };
+  });
+}
+
+export function getChallengeVideos(challengeId) {
+  getChallengeById(challengeId);
+
+  const videos = listVideosByChallenge(challengeId);
+  const result = videos.map(function addCompanyName(video) {
+    const company = findCompanyById(video.companyId);
+
+    return {
+      videoId: video.videoId,
+      challengeId: video.challengeId,
+      companyId: video.companyId,
+      companyName: company?.name ?? '',
+      title: video.title,
+      url: video.url,
+      thumbnailUrl: video.thumbnailUrl,
+      isShort: video.isShort,
+      publishedAt: video.publishedAt,
+      views: video.views,
+      likes: video.likes,
+      fetchedAt: video.fetchedAt,
+    };
+  });
+
+  result.sort(compareChallengeVideos);
+
+  return result;
+}
+
+//=====================
+// FUNCIONES AUXILIARES
+//=====================
+
+// Fija el ganador de forma perezosa la primera vez que se lee un reto acabado con vídeos.
+function saveWinnerIfFinished(challenge) {
+  const currentWinner = challenge.winner;
+  if (currentWinner !== undefined && currentWinner !== null) {
+    return challenge;
+  }
+
+  // LOS RETOS SIN GANADOR DEVUELVEN winner null SIN ESCRIBIRLO EN challenges.json.
+  challenge.winner = null;
+
+  const endTime = new Date(challenge.endDate).getTime();
+  const isFinished = Number.isFinite(endTime) && endTime <= Date.now();
+  if (!isFinished) {
+    return challenge;
+  }
+
+  const rankingEntries = collectRankingEntries(challenge.challengeId);
+  if (rankingEntries.length === 0) {
+    return challenge;
+  }
+
+  const firstEntry = rankingEntries[0];
+  const winner = {
+    companyId: firstEntry.companyId,
+    name: firstEntry.name,
+    handle: firstEntry.handle,
+    thumbnailUrl: firstEntry.thumbnailUrl,
+    totalViews: firstEntry.totalViews,
+    totalLikes: firstEntry.totalLikes,
+    videoCount: firstEntry.videoCount,
+    savedAt: new Date().toISOString(),
+  };
+
+  return updateChallengeWinner(challenge.challengeId, winner);
+}
+
+function collectRankingEntries(challengeId) {
   const videos = listVideosByChallenge(challengeId);
   const entriesByCompany = new Map();
 
@@ -111,23 +204,8 @@ export function getRanking(challengeId) {
   const entries = [...entriesByCompany.values()];
   entries.sort(compareRanking);
 
-  return entries.map(function addPosition(entry, index) {
-    return {
-      position: index + 1,
-      companyId: entry.companyId,
-      name: entry.name,
-      handle: entry.handle,
-      thumbnailUrl: entry.thumbnailUrl,
-      totalViews: entry.totalViews,
-      totalLikes: entry.totalLikes,
-      videoCount: entry.videoCount,
-    };
-  });
+  return entries;
 }
-
-//=====================
-// FUNCIONES AUXILIARES
-//=====================
 
 // Devuelve null cuando el valor no puede ser un hashtag válido.
 function normalizeHashtag(hashtag) {
@@ -167,4 +245,18 @@ function compareRanking(first, second) {
   }
 
   return first.name.localeCompare(second.name);
+}
+
+function compareChallengeVideos(first, second) {
+  const viewsDifference = readCount(second.views) - readCount(first.views);
+  if (viewsDifference !== 0) {
+    return viewsDifference;
+  }
+
+  const likesDifference = readCount(second.likes) - readCount(first.likes);
+  if (likesDifference !== 0) {
+    return likesDifference;
+  }
+
+  return String(second.publishedAt).localeCompare(String(first.publishedAt));
 }

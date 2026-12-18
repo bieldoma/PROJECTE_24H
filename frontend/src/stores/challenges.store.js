@@ -1,6 +1,20 @@
 import { defineStore } from 'pinia';
 import { apiFetch } from '../services/api.js';
 
+// PANEL VACÍO: conserva la forma del estado mientras carga o falla la petición.
+function createEmptyDashboard() {
+  return {
+    counts: {
+      challenges: 0,
+      activeChallenges: 0,
+      finishedChallenges: 0,
+      companies: 0,
+    },
+    activeChallenges: [],
+    finishedChallenges: [],
+  };
+}
+
 export const useChallengesStore = defineStore('challenges', {
   state() {
     return {
@@ -8,6 +22,8 @@ export const useChallengesStore = defineStore('challenges', {
       materials: [],
       currentChallenge: null,
       ranking: [],
+      videos: [],
+      dashboard: createEmptyDashboard(),
       searchResult: null,
       loading: false,
       error: '',
@@ -71,6 +87,30 @@ export const useChallengesStore = defineStore('challenges', {
       } catch (error) {
         this.error = error.message;
         this.ranking = [];
+      }
+    },
+
+    async fetchChallengeVideos(challengeId) {
+      this.error = '';
+
+      try {
+        const encodedId = encodeURIComponent(challengeId);
+        const videos = await apiFetch(`/challenges/${encodedId}/videos`);
+        this.videos = videos ?? [];
+      } catch (error) {
+        this.error = error.message;
+        this.videos = [];
+      }
+    },
+
+    async fetchDashboard() {
+      this.error = '';
+
+      try {
+        this.dashboard = (await apiFetch('/dashboard')) ?? createEmptyDashboard();
+      } catch (error) {
+        this.error = error.message;
+        this.dashboard = createEmptyDashboard();
       }
     },
 

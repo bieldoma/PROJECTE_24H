@@ -38,6 +38,7 @@ const BASE_CHALLENGE = {
   createdBy: ADMIN_ID,
   createdAt: CREATED_AT,
   lastSearchAt: null,
+  winner: null,
 };
 
 const SAMPLE_CHALLENGES = [
@@ -295,6 +296,7 @@ describe('T007 challenges API', function describeChallengesApi() {
     expect(challenge.createdBy).toBe(ADMIN_ID);
     expect(new Date(challenge.createdAt).toISOString()).toBe(challenge.createdAt);
     expect(challenge.lastSearchAt).toBeNull();
+    expect(challenge.winner).toBeNull();
     expect(Object.keys(challenge).sort()).toEqual([
       'challengeId',
       'createdAt',
@@ -303,6 +305,7 @@ describe('T007 challenges API', function describeChallengesApi() {
       'hashtag',
       'lastSearchAt',
       'material',
+      'winner',
     ]);
 
     expect(readJsonFromTempData(dataDir, 'challenges.json')).toEqual([challenge]);

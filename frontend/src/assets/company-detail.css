@@ -1,0 +1,217 @@
+/*=====================
+   ESTRUCTURA DE LA PÀGINA
+  =====================*/
+
+.company-detail-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/*=====================
+   CAPÇALERA DE L'EMPRESA
+  =====================*/
+
+.company-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.company-header__identity {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.company-header__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.company-header__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.company-header__text {
+  min-width: 0;
+}
+
+.company-header__name {
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.company-header__handle {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.company-header__description {
+  margin-top: var(--space-xs);
+  color: var(--on-surface-variant);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.company-header__wins {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.company-header__wins-value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+/*=====================
+   TAULA DE RETES
+  =====================*/
+
+.company-challenges {
+  overflow: hidden;
+}
+
+.company-challenges__title {
+  padding: var(--space-lg) var(--space-xl) 0;
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.company-challenges__table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.company-challenges__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.company-challenges__table th {
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--outline);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.25px;
+  white-space: nowrap;
+}
+
+.company-challenges__table th.num-col,
+.company-challenges__table td.num-col {
+  text-align: right;
+}
+
+.company-challenges__table td {
+  padding: var(--space-md) var(--space-lg);
+  color: var(--on-surface);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.company-challenges__table tbody tr {
+  border-top: 1px solid var(--outline);
+}
+
+.company-challenges__table tbody tr:first-child {
+  border-top: 0;
+}
+
+.company-challenges__challenge {
+  min-width: 240px;
+  overflow-wrap: anywhere;
+}
+
+.company-challenges__challenge a {
+  font-weight: 600;
+}
+
+.winner-badge {
+  margin-left: var(--space-sm);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+/*=====================
+   ENLLAÇ DE LA TARGETA
+  =====================*/
+
+.company-card__name a {
+  color: inherit;
+}
+
+/*=====================
+   MÒBIL
+  =====================*/
+
+@media (max-width: 640px) {
+  .company-header {
+    padding: var(--space-lg);
+  }
+
+  .company-header__avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 18px;
+  }
+
+  .company-header__wins {
+    width: 100%;
+  }
+
+  .company-challenges__title {
+    padding: var(--space-lg) var(--space-lg) 0;
+  }
+
+  .company-challenges__table th,
+  .company-challenges__table td {
+    padding: 12px var(--space-md);
+  }
+}

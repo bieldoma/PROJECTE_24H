@@ -12,7 +12,10 @@ Rutas (Vue Router 4):
 - `/challenges` → listado de retos con filtro por hashtag (público).
 - `/challenges/new` → formulario crear reto (solo admin; requiere token).
 - `/challenges/:challengeId` → ranking del reto (público).
+- `/challenges/:challengeId/videos` → detalle del reto con vídeos, ganador y botón "Cercar" solo admin (público).
 - `/companies` → búsqueda de empresas por nombre (público).
+- `/companies/:companyId` → detalle de empresa con victorias y retos (público).
+- `/dashboard` → panel admin con contadores y listas (solo admin; enlace "Panell" en la cabecera).
 - `/login` → login del admin; si no hay admin todavía, formulario de registro inicial.
 
 Partes:
@@ -24,7 +27,7 @@ Partes:
 
 ## API
 
-Consume los endpoints de `auth`, `materials`, `challenges` y `companies` (ver cada módulo).
+Consume los endpoints de `auth`, `materials`, `challenges`, `companies` y `dashboard` (ver cada módulo).
 
 ## Datos
 
@@ -41,4 +44,4 @@ Las rutas de admin se protegen en el router con la store `auth`; la seguridad re
 
 ## Estado actual
 
-Implementado en T008–T012 (plan 001): router con guard admin, store auth, vistas de login, listado, creación, ranking y empresas en catalán; tests T008–T012 verdes y build correcto.
+Implementado en T008–T012 (plan 001): router con guard admin, store auth, vistas de login, listado, creación, ranking y empresas en catalán; tests T008–T012 verdes y build correcto. Ampliado en el plan 002: detalle de reto (T005), detalle de empresa (T006) y dashboard admin (T007), con tests `T005`–`T007` y E2E `INT-002` verdes.
