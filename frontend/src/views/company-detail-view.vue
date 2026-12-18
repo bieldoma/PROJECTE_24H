@@ -30,6 +30,18 @@ const challenges = computed(function getCompanyChallenges() {
   return detail.challenges;
 });
 
+const summary = computed(function companySummaryValues() {
+  return {
+    challenges: challenges.value.length,
+    views: challenges.value.reduce(function addViews(total, challenge) {
+      return total + Number(challenge.totalViews ?? 0);
+    }, 0),
+    videos: challenges.value.reduce(function addVideos(total, challenge) {
+      return total + Number(challenge.videoCount ?? 0);
+    }, 0),
+  };
+});
+
 // EL RETORNO DEPENDE DEL ORIGEN: desde un rete se vuelve a sus vídeos, no al listado de empresas.
 const backTo = computed(function getBackTarget() {
   if (route.query.from === 'challenge') {
@@ -143,43 +155,65 @@ function formatEndDate(endDate) {
       </RouterLink>
     </nav>
 
-    <section v-if="companiesStore.companyDetail" class="card company-header">
-      <div class="company-header__identity">
-        <div class="company-header__avatar">
-          <img
-            v-if="companiesStore.companyDetail.thumbnailUrl"
-            :src="companiesStore.companyDetail.thumbnailUrl"
-            :alt="companiesStore.companyDetail.name"
-          />
-          <span v-else class="company-header__initials" aria-hidden="true">
-            {{ getInitials(companiesStore.companyDetail.name) }}
-          </span>
-        </div>
-        <div class="company-header__text">
-          <h1 class="company-header__name">{{ companiesStore.companyDetail.name }}</h1>
-          <p v-if="companiesStore.companyDetail.handle" class="company-header__handle">
-            {{ companiesStore.companyDetail.handle }}
-          </p>
-          <p v-if="companiesStore.companyDetail.description" class="company-header__description">
+    <section v-if="companiesStore.companyDetail" class="company-header">
+      <div class="company-hero__panel">
+        <div class="company-hero__text">
+          <div class="company-hero__badges">
+            <span class="company-header__wins">
+              Victòries:
+              <span class="company-header__wins-value">{{ companiesStore.companyDetail.wins }}</span>
+            </span>
+          </div>
+
+          <div class="company-hero__identity">
+            <div class="company-header__avatar">
+              <img
+                v-if="companiesStore.companyDetail.thumbnailUrl"
+                :src="companiesStore.companyDetail.thumbnailUrl"
+                :alt="companiesStore.companyDetail.name"
+              />
+              <span v-else class="company-header__initials" aria-hidden="true">
+                {{ getInitials(companiesStore.companyDetail.name) }}
+              </span>
+            </div>
+            <div class="company-header__text">
+              <h1 class="company-header__name">{{ companiesStore.companyDetail.name }}</h1>
+              <p v-if="companiesStore.companyDetail.handle" class="company-header__handle">
+                {{ companiesStore.companyDetail.handle }}
+              </p>
+            </div>
+          </div>
+
+          <p v-if="companiesStore.companyDetail.description" class="company-hero__desc">
             {{ companiesStore.companyDetail.description }}
           </p>
         </div>
+
+        <div v-if="authStore.isAdmin" class="company-hero__actions">
+          <button type="button" class="ds-btn ds-btn--outline" @click="openEditModal">
+            <span class="icon icon--18" data-icon="edit" aria-hidden="true"></span>
+            <span>Editar empresa</span>
+          </button>
+          <button type="button" class="ds-btn ds-btn--outline" @click="openDeleteModal">
+            <span class="icon icon--18" data-icon="delete" aria-hidden="true"></span>
+            <span>Eliminar empresa</span>
+          </button>
+        </div>
       </div>
 
-      <p class="company-header__wins">
-        Victòries:
-        <span class="company-header__wins-value">{{ companiesStore.companyDetail.wins }}</span>
-      </p>
-
-      <div v-if="authStore.isAdmin" class="company-header__actions">
-        <button type="button" class="ds-btn ds-btn--outline" @click="openEditModal">
-          <span class="icon icon--18" data-icon="edit" aria-hidden="true"></span>
-          <span>Editar empresa</span>
-        </button>
-        <button type="button" class="ds-btn ds-btn--outline" @click="openDeleteModal">
-          <span class="icon icon--18" data-icon="delete" aria-hidden="true"></span>
-          <span>Eliminar empresa</span>
-        </button>
+      <div class="company-summary">
+        <div class="company-summary__cell">
+          <span class="company-summary__label">Reptes participants</span>
+          <span class="company-summary__value">{{ summary.challenges }}</span>
+        </div>
+        <div class="company-summary__cell">
+          <span class="company-summary__label">Total de visites</span>
+          <span class="company-summary__value">{{ summary.views }}</span>
+        </div>
+        <div class="company-summary__cell">
+          <span class="company-summary__label">Vídeos</span>
+          <span class="company-summary__value">{{ summary.videos }}</span>
+        </div>
       </div>
     </section>
 
@@ -190,23 +224,38 @@ function formatEndDate(endDate) {
 
       <div v-if="challenges.length > 0" class="company-challenges__grid">
         <RouterLink
-          v-for="challenge in challenges"
+          v-for="(challenge, index) in challenges"
           :key="challenge.challengeId"
           class="challenge-card"
+          :class="'challenge-card--' + (index + 1)"
           :to="`/challenges/${challenge.challengeId}/videos`"
           :aria-label="`Veure els vídeos de ${challenge.hashtag}`"
         >
-          <span class="challenge-card__header">
-            <span class="challenge-card__hashtag">{{ challenge.hashtag }}</span>
-            <span v-if="challenge.won" class="badge winner-badge">Guanyador</span>
-          </span>
-          <span class="challenge-card__material">Material: {{ challenge.material }}</span>
-          <span class="challenge-card__date">Data límit: {{ formatEndDate(challenge.endDate) }}</span>
-          <span class="challenge-card__stats">
-            <span>Visites: {{ challenge.totalViews }}</span>
-            <span>M'agrada: {{ challenge.totalLikes }}</span>
-            <span>Vídeos: {{ challenge.videoCount }}</span>
-          </span>
+          <div class="challenge-card__panel">
+            <div class="challenge-card__top">
+              <div class="challenge-card__badges">
+                <span class="ds-badge ds-badge--mint challenge-card__material">
+                  {{ challenge.material }}
+                </span>
+                <span v-if="challenge.won" class="badge winner-badge">Guanyador</span>
+              </div>
+              <span class="challenge-card__videos">{{ challenge.videoCount }} vídeos</span>
+            </div>
+            <div class="challenge-card__identity">
+              <h3 class="challenge-card__hashtag">{{ challenge.hashtag }}</h3>
+              <span class="challenge-card__date">Data límit: {{ formatEndDate(challenge.endDate) }}</span>
+            </div>
+            <div class="challenge-card__stats">
+              <div class="challenge-card__stat">
+                <span class="challenge-card__stat-label">Visites</span>
+                <span class="challenge-card__stat-value">{{ challenge.totalViews }}</span>
+              </div>
+              <div class="challenge-card__stat challenge-card__stat--right">
+                <span class="challenge-card__stat-label">Likes</span>
+                <span class="challenge-card__stat-likes">{{ challenge.totalLikes }}</span>
+              </div>
+            </div>
+          </div>
         </RouterLink>
       </div>
       <div v-else class="empty-state">

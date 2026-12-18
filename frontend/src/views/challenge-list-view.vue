@@ -1,7 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import ChallengeCard from '../components/challenge-card.vue';
-import ChallengeDeleteModal from '../components/challenge-delete-modal.vue';
 import ChallengeEditModal from '../components/challenge-edit-modal.vue';
 import { useAuthStore } from '../stores/auth.store.js';
 import { useChallengesStore } from '../stores/challenges.store.js';
@@ -12,7 +11,6 @@ const challengesStore = useChallengesStore();
 
 const hashtagFilter = ref('');
 const editingChallenge = ref(null);
-const deletingChallenge = ref(null);
 
 onMounted(function loadChallengesOnMount() {
   challengesStore.fetchChallenges();
@@ -38,18 +36,6 @@ function goToNextPage() {
 function handleEditSaved() {
   editingChallenge.value = null;
   challengesStore.fetchChallenges(hashtagFilter.value, challengesStore.page);
-}
-
-function handleDeleteDeleted() {
-  deletingChallenge.value = null;
-
-  let targetPage = challengesStore.page;
-  // SI LA PÁGINA ACTUAL QUEDA VACÍA, SE VUELVE A LA ANTERIOR.
-  if (challengesStore.challenges.length <= 1 && challengesStore.page > 1) {
-    targetPage = challengesStore.page - 1;
-  }
-
-  challengesStore.fetchChallenges(hashtagFilter.value, targetPage);
 }
 </script>
 
@@ -144,9 +130,6 @@ function handleDeleteDeleted() {
             <button type="button" class="ds-btn ds-btn--outline" @click="editingChallenge = challenge">
               Editar
             </button>
-            <button type="button" class="ds-btn ds-btn--outline" @click="deletingChallenge = challenge">
-              Eliminar
-            </button>
           </div>
         </div>
       </li>
@@ -163,12 +146,6 @@ function handleDeleteDeleted() {
       :challenge="editingChallenge"
       @close="editingChallenge = null"
       @saved="handleEditSaved"
-    />
-    <ChallengeDeleteModal
-      v-if="deletingChallenge"
-      :challenge="deletingChallenge"
-      @close="deletingChallenge = null"
-      @deleted="handleDeleteDeleted"
     />
   </main>
 </template>
