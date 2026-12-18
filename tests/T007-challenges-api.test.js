@@ -24,6 +24,12 @@ const TEST_JWT_SECRET = 't007-test-secret';
 const TEST_API_KEY = 't007-secret-api-key';
 const ADMIN_ID = 'admin-t007';
 const ADMIN_EMAIL = 'admin@example.com';
+const ADMIN_USER = {
+  userId: ADMIN_ID,
+  email: ADMIN_EMAIL,
+  passwordHash: 'hash-t007',
+  createdAt: '2026-12-01T00:00:00.000Z',
+};
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const FUTURE_DATE = '2099-12-31';
 const PAST_DATE = '2020-01-01';
@@ -225,7 +231,7 @@ afterEach(function cleanUp() {
 });
 
 function useTempData(initialFiles) {
-  cleanupTempData = setupTempData(initialFiles);
+  cleanupTempData = setupTempData({ 'users.json': [ADMIN_USER], ...initialFiles });
   return process.env.DATA_DIR;
 }
 

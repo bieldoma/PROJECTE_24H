@@ -17,6 +17,12 @@ const jwt = requireFromBackend('jsonwebtoken');
 const TEST_JWT_SECRET = 't004-test-secret';
 const ADMIN_ID = 'admin-t004';
 const ADMIN_EMAIL = 'admin@example.com';
+const ADMIN_USER = {
+  userId: ADMIN_ID,
+  email: ADMIN_EMAIL,
+  passwordHash: 'hash-t004',
+  createdAt: '2026-12-01T00:00:00.000Z',
+};
 
 const OLD_FINISHED_ID = 'challenge-t004-old-finished';
 const MID_FINISHED_ID = 'challenge-t004-mid-finished';
@@ -248,6 +254,7 @@ function useTempData(initialFiles) {
 
 function useDashboardData(overrides = {}) {
   return useTempData({
+    'users.json': [ADMIN_USER],
     'challenges.json': CHALLENGES,
     'companies.json': COMPANIES,
     'videos.json': VIDEOS,
