@@ -60,14 +60,59 @@ async function mountListView() {
   return mountView(CompanyListView, '/companies');
 }
 
-async function mountDetailView() {
-  return mountView(CompanyDetailView, '/companies/co1');
+async function mountDetailView(path = '/companies/co1') {
+  return mountView(CompanyDetailView, path);
 }
 
 function findButton(wrapper, text) {
   return wrapper.findAll('button').find(function matchesText(button) {
-    return button.text() === text;
+    return button.text().trim() === text;
   });
+}
+
+function getModal(wrapper) {
+  return wrapper.find('.app-modal');
+}
+
+function findModalCancel(wrapper) {
+  return getModal(wrapper)
+    .findAll('button')
+    .find(function isCancel(button) {
+      return button.text().trim() === 'Cancel·lar';
+    });
+}
+
+function findModalConfirm(wrapper) {
+  return getModal(wrapper)
+    .findAll('button')
+    .find(function isConfirm(button) {
+      if (button.classes().includes('app-modal__close')) {
+        return false;
+      }
+      const text = button.text().trim();
+      return text !== '×' && text !== 'Cancel·lar';
+    });
+}
+
+async function submitModalForm(wrapper) {
+  const form = getModal(wrapper).find('form');
+  await form.trigger('submit');
+  await flushPromises();
+}
+
+async function pressEscape(wrapper) {
+  for (const selector of ['.app-modal__dialog', '.app-modal']) {
+    const target = wrapper.find(selector);
+    if (target.exists()) {
+      await target.trigger('keydown', { key: 'Escape' });
+      await flushPromises();
+    }
+    if (!getModal(wrapper).exists()) {
+      return;
+    }
+  }
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await flushPromises();
 }
 
 beforeEach(function resetBrowserState() {
@@ -259,31 +304,82 @@ describe('T007 botones de admin en listado y detalle de empresa', function descr
 
     const { wrapper: publicWrapper } = await mountDetailView();
     expect(findButton(publicWrapper, 'Eliminar empresa')).toBeUndefined();
-    const publicEditLink = publicWrapper
-      .findAll('a')
-      .find(function findEditLink(link) {
-        return link.text() === 'Editar empresa';
-      });
-    expect(publicEditLink).toBeUndefined();
+    expect(findButton(publicWrapper, 'Editar empresa')).toBeUndefined();
 
     localStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-admin');
     const { wrapper: adminWrapper } = await mountDetailView();
-    const adminEditLink = adminWrapper
-      .findAll('a')
-      .find(function findEditLink(link) {
-        return link.text() === 'Editar empresa';
-      });
-    expect(adminEditLink).toBeDefined();
-    expect(adminEditLink.attributes('href')).toBe('/companies/co1/edit');
+    expect(findButton(adminWrapper, 'Editar empresa')).toBeDefined();
     expect(findButton(adminWrapper, 'Eliminar empresa')).toBeDefined();
   });
 
-  it('T007-eliminar demana confirmació, envia DELETE i navega a /companies', async function deletesCompanyFromDetail() {
+  it('T007-Editar empresa obre un modal preomplert, guarda amb PUT i refresca el detall', async function editsCompanyFromModal() {
     localStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-admin');
-    const confirmMock = vi.fn(function confirmDelete() {
-      return true;
+    let currentDetail = { ...companyDetail };
+    const fetchMock = vi.fn(async function mockFetch(url, options) {
+      const path = apiPath(url);
+      if (path === '/companies/co1' && options?.method === 'PUT') {
+        const body = JSON.parse(options.body);
+        currentDetail = { ...currentDetail, ...body };
+        return jsonResponse(currentDetail);
+      }
+      if (path === '/companies/co1/detail') {
+        return jsonResponse(currentDetail);
+      }
+      if (path === '/companies/co1') {
+        return jsonResponse({ ...company, ...currentDetail });
+      }
+      return jsonResponse({}, 404);
     });
-    vi.stubGlobal('confirm', confirmMock);
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { wrapper } = await mountDetailView();
+
+    await findButton(wrapper, 'Editar empresa').trigger('click');
+    await flushPromises();
+
+    const modal = getModal(wrapper);
+    expect(modal.exists()).toBe(true);
+    expect(modal.attributes('role')).toBe('dialog');
+    expect(modal.attributes('aria-modal')).toBe('true');
+    expect(modal.find('.app-modal__title').text()).toBe('Editar empresa');
+    expect(modal.find('#edit-company-id').element.value).toBe('co1');
+    expect(modal.find('#edit-company-id').attributes('readonly')).toBeDefined();
+    expect(modal.find('#edit-company-name').element.value).toBe('Reciclatges SA');
+    expect(modal.find('#edit-company-handle').element.value).toBe('@reciclatges');
+    expect(modal.find('#edit-company-description').element.value).toBe('Empresa de reciclatge');
+    expect(modal.find('#edit-company-thumbnail-url').element.value).toBe(
+      'https://example.test/reciclatges.png',
+    );
+
+    await modal.find('#edit-company-name').setValue('Reciclatges Nou');
+    await modal.find('#edit-company-handle').setValue('@nou');
+    await modal.find('#edit-company-description').setValue('Nova descripció');
+    await modal.find('#edit-company-thumbnail-url').setValue('https://example.test/nou.png');
+    await submitModalForm(wrapper);
+
+    const putIndex = fetchMock.mock.calls.findIndex(function isPut(call) {
+      return call[1]?.method === 'PUT';
+    });
+    expect(putIndex).toBeGreaterThanOrEqual(0);
+    const putCall = fetchMock.mock.calls[putIndex];
+    expect(apiPath(putCall[0])).toBe('/companies/co1');
+    expect(putCall[1].headers.Authorization).toBe('Bearer jwt-admin');
+    expect(JSON.parse(putCall[1].body)).toEqual({
+      name: 'Reciclatges Nou',
+      handle: '@nou',
+      description: 'Nova descripció',
+      thumbnailUrl: 'https://example.test/nou.png',
+    });
+    expect(getModal(wrapper).exists()).toBe(false);
+    const callsAfterPut = fetchMock.mock.calls.slice(putIndex + 1).map(function readCall(call) {
+      return apiPath(call[0]);
+    });
+    expect(callsAfterPut).toContain('/companies/co1/detail');
+    expect(wrapper.text()).toContain('Reciclatges Nou');
+  });
+
+  it('T007-Eliminar empresa demana confirmació en un modal, envia DELETE i navega a /companies', async function deletesCompanyFromModal() {
+    localStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-admin');
     const fetchMock = vi.fn(async function mockFetch(url, options) {
       const path = apiPath(url);
       if (path === '/companies/co1' && options?.method === 'DELETE') {
@@ -301,22 +397,84 @@ describe('T007 botones de admin en listado y detalle de empresa', function descr
     await findButton(wrapper, 'Eliminar empresa').trigger('click');
     await flushPromises();
 
-    expect(confirmMock).toHaveBeenCalledTimes(1);
+    const modal = getModal(wrapper);
+    expect(modal.exists()).toBe(true);
+    expect(modal.find('.app-modal__title').text()).toBe('Eliminar empresa');
+    expect(modal.text()).toContain('Reciclatges SA');
+    expect(
+      fetchMock.mock.calls.filter(function isDelete(call) {
+        return call[1]?.method === 'DELETE';
+      }),
+    ).toHaveLength(0);
+
+    const confirmButton = findModalConfirm(wrapper);
+    expect(confirmButton).toBeDefined();
+    await confirmButton.trigger('click');
+    await flushPromises();
+    await flushPromises();
+
     const deleteCall = fetchMock.mock.calls.find(function findDelete(call) {
       return call[1]?.method === 'DELETE';
     });
     expect(deleteCall).toBeDefined();
     expect(apiPath(deleteCall[0])).toBe('/companies/co1');
     expect(deleteCall[1].headers.Authorization).toBe('Bearer jwt-admin');
+    expect(getModal(wrapper).exists()).toBe(false);
     expect(memoryRouter.currentRoute.value.fullPath).toBe('/companies');
   });
 
-  it('T007-cancel·lar la confirmació no envia DELETE i un error es mostra en català', async function cancelsAndShowsError() {
+  it('T007-el modal d’eliminar es tanca amb Cancel·lar, ×, clic fora i Escape', async function closesDeleteModal() {
     localStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-admin');
-    const confirmMock = vi.fn(function confirmDelete() {
-      return false;
+    const fetchMock = vi.fn(async function mockFetch() {
+      return jsonResponse(companyDetail);
     });
-    vi.stubGlobal('confirm', confirmMock);
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { wrapper, router: memoryRouter } = await mountDetailView();
+
+    await findButton(wrapper, 'Eliminar empresa').trigger('click');
+    await flushPromises();
+    expect(getModal(wrapper).exists()).toBe(true);
+    const cancelButton = findModalCancel(wrapper);
+    expect(cancelButton).toBeDefined();
+    await cancelButton.trigger('click');
+    await flushPromises();
+    expect(getModal(wrapper).exists()).toBe(false);
+
+    await findButton(wrapper, 'Eliminar empresa').trigger('click');
+    await flushPromises();
+    const closeButton = wrapper.find('.app-modal__close');
+    expect(closeButton.attributes('aria-label')).toBe('Tancar');
+    expect(closeButton.text()).toContain('×');
+    await closeButton.trigger('click');
+    await flushPromises();
+    expect(getModal(wrapper).exists()).toBe(false);
+
+    await findButton(wrapper, 'Eliminar empresa').trigger('click');
+    await flushPromises();
+    await wrapper.find('.app-modal').trigger('click');
+    await flushPromises();
+    expect(getModal(wrapper).exists()).toBe(false);
+
+    await findButton(wrapper, 'Eliminar empresa').trigger('click');
+    await flushPromises();
+    await wrapper.find('.app-modal__dialog').trigger('click');
+    await flushPromises();
+    expect(getModal(wrapper).exists()).toBe(true);
+
+    await pressEscape(wrapper);
+    expect(getModal(wrapper).exists()).toBe(false);
+
+    expect(
+      fetchMock.mock.calls.filter(function isDelete(call) {
+        return call[1]?.method === 'DELETE';
+      }),
+    ).toHaveLength(0);
+    expect(memoryRouter.currentRoute.value.fullPath).toBe('/companies/co1');
+  });
+
+  it('T007-error en eliminar es mostra en català dins del modal', async function showsDeleteErrorInModal() {
+    localStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-admin');
     const fetchMock = vi.fn(async function mockFetch(url, options) {
       const path = apiPath(url);
       if (path === '/companies/co1' && options?.method === 'DELETE') {
@@ -333,18 +491,72 @@ describe('T007 botones de admin en listado y detalle de empresa', function descr
 
     await findButton(wrapper, 'Eliminar empresa').trigger('click');
     await flushPromises();
-    expect(
-      fetchMock.mock.calls.filter(function isDelete(call) {
-        return call[1]?.method === 'DELETE';
-      }),
-    ).toHaveLength(0);
-    expect(memoryRouter.currentRoute.value.fullPath).toBe('/companies/co1');
-
-    confirmMock.mockReturnValue(true);
-    await findButton(wrapper, 'Eliminar empresa').trigger('click');
+    await findModalConfirm(wrapper).trigger('click');
     await flushPromises();
 
     expect(wrapper.find('[role="alert"]').text()).toBe('No s’ha trobat el recurs.');
+    expect(getModal(wrapper).exists()).toBe(true);
     expect(memoryRouter.currentRoute.value.fullPath).toBe('/companies/co1');
+  });
+});
+
+describe('T007 enlace de vuelta del detalle de empresa según el origen', function describeCompanyBackLink() {
+  it('T007-per defecte el back-link és Tornar a Empreses a /companies', async function showsDefaultBackLink() {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async function mockFetch() {
+        return jsonResponse(companyDetail);
+      }),
+    );
+
+    const { wrapper } = await mountDetailView('/companies/co1');
+
+    const backLink = wrapper
+      .findAll('a')
+      .find(function findBackLink(link) {
+        return link.text().trim() === 'Tornar a Empreses';
+      });
+    expect(backLink).toBeDefined();
+    expect(backLink.attributes('href')).toBe('/companies');
+  });
+
+  it('T007-amb from=challenge i challengeId el back-link és Tornar a Reptes als vídeos del repte', async function showsChallengeBackLinkWithId() {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async function mockFetch() {
+        return jsonResponse(companyDetail);
+      }),
+    );
+
+    const { wrapper } = await mountDetailView('/companies/co1?from=challenge&challengeId=ch1');
+
+    const backLink = wrapper
+      .findAll('a')
+      .find(function findBackLink(link) {
+        return link.text().trim() === 'Tornar a Reptes';
+      });
+    expect(backLink).toBeDefined();
+    expect(backLink.attributes('href')).toBe('/challenges/ch1/videos');
+    expect(wrapper.text()).not.toContain('Tornar a Empreses');
+  });
+
+  it('T007-amb from=challenge sense challengeId el back-link és Tornar a Reptes a /challenges', async function showsChallengeBackLinkWithoutId() {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async function mockFetch() {
+        return jsonResponse(companyDetail);
+      }),
+    );
+
+    const { wrapper } = await mountDetailView('/companies/co1?from=challenge');
+
+    const backLink = wrapper
+      .findAll('a')
+      .find(function findBackLink(link) {
+        return link.text().trim() === 'Tornar a Reptes';
+      });
+    expect(backLink).toBeDefined();
+    expect(backLink.attributes('href')).toBe('/challenges');
+    expect(wrapper.text()).not.toContain('Tornar a Empreses');
   });
 });
