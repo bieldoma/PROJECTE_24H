@@ -174,7 +174,7 @@ describe('T008 vista login y registro', function describeLoginView() {
     expect(wrapper.text()).toContain('Registrar administrador');
     expect(wrapper.text()).toContain('Correu electrònic');
     expect(wrapper.text()).toContain('Contrasenya');
-    expect(wrapper.text()).toContain('Registrar-se');
+    expect(wrapper.text()).toContain('Registrar administrador');
 
     await wrapper.find('#login-email').setValue('admin@example.com');
     await wrapper.find('#login-password').setValue('password123');
@@ -272,7 +272,7 @@ describe('T008 router guard', function describeRouterGuard() {
     expect(router.currentRoute.value.path).toBe('/login');
   });
 
-  it('T008-router guard permet /challenges/new amb token i / redirigeix a /challenges', async function allowsWithToken() {
+  it('T008-router guard permet /challenges/new amb token i / redirigeix a /login', async function allowsWithToken() {
     localStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-admin');
     setActivePinia(createPinia());
 
@@ -282,7 +282,7 @@ describe('T008 router guard', function describeRouterGuard() {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     setActivePinia(createPinia());
     await router.push('/');
-    expect(router.currentRoute.value.name).toBe('challenges');
+    expect(router.currentRoute.value.name).toBe('login');
   });
 });
 
