@@ -24,7 +24,7 @@ import { setupTempData } from './helpers/temp-data.js';
 const testDirectory = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(testDirectory, '..');
 const realDataDir = join(repositoryRoot, 'data');
-const initialMaterials = ['aluminio', 'plástico', 'vidrio', 'cartón', 'madera', 'metal'];
+const initialMaterials = ['plastic', 'alumini', 'cartró', 'paper'];
 
 let cleanupTempData = null;
 
