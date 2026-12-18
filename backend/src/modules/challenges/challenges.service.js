@@ -45,6 +45,7 @@ export function createChallengeRecord(body, createdBy) {
     createdBy,
     createdAt: new Date().toISOString(),
     lastSearchAt: null,
+    winner: null,
   };
 
   createChallenge(challenge);
@@ -143,6 +144,9 @@ function saveWinnerIfFinished(challenge) {
   if (currentWinner !== undefined && currentWinner !== null) {
     return challenge;
   }
+
+  // LOS RETOS SIN GANADOR DEVUELVEN winner null SIN ESCRIBIRLO EN challenges.json.
+  challenge.winner = null;
 
   const endTime = new Date(challenge.endDate).getTime();
   const isFinished = Number.isFinite(endTime) && endTime <= Date.now();
