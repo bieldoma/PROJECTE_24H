@@ -40,7 +40,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <app-modal :title="'Editar repte'">
+  <app-modal :title="'Editar repte'" @close="$emit('close')">
     <form id="challenge-edit-modal-form" class="challenge-modal-form" @submit.prevent="handleSave">
       <div v-if="errorMessage" class="ds-alert ds-alert--error">
         <span role="alert">{{ errorMessage }}</span>

@@ -28,7 +28,7 @@ async function handleDelete() {
 </script>
 
 <template>
-  <app-modal :title="'Eliminar repte'">
+  <app-modal :title="'Eliminar repte'" @close="$emit('close')">
     <p class="challenge-delete-modal__text">
       Vols eliminar el repte <strong>{{ challenge.hashtag }}</strong>? Aquesta acció no es pot desfer.
     </p>
