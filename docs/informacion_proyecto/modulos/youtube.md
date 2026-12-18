@@ -42,4 +42,4 @@ Solo se invoca desde una ruta de administrador.
 
 ## Estado actual
 
-No implementado.
+Implementado en T006 (plan 001): cliente inyectable, filtro por fecha, deduplicación, `isShort`, upserts, `lastSearchAt`, contadores y errores 502/500; tests `tests/T006-youtube-service.test.js` verdes.

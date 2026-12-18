@@ -34,4 +34,4 @@ Lectura pública.
 
 ## Estado actual
 
-No implementado.
+Implementado en T005 (plan 001): listado con filtro `q`, orden por nombre, detalle y 404; tests `tests/T005-companies-api.test.js` verdes.
