@@ -13,7 +13,7 @@ Servir la lista de materiales para el dropdown del formulario de reto.
 
 | Método | Ruta | Acceso | Salida |
 | --- | --- | --- | --- |
-| GET | `/api/materials` | público | `200 ["aluminio", ...]` |
+| GET | `/api/materials` | público | `200 ["plastic", "alumini", "cartró", "paper"]` |
 
 ## Datos
 
@@ -29,4 +29,4 @@ Lectura pública.
 
 ## Estado actual
 
-Implementado en T003 (plan 001): `GET /api/materials` lee `data/materials.json` en cada petición; tests `tests/T003-materials-api.test.js` verdes.
+Implementado en T003 (plan 001): `GET /api/materials` lee `data/materials.json` en cada petición; tests `tests/T003-materials-api.test.js` verdes. Valores actualizados en el plan 003 (T001): `plastic`, `alumini`, `cartró`, `paper`; tests `tests/T001-materials-catala.test.js` y `tests/T001-materials-dropdown.spec.js` verdes.
