@@ -51,6 +51,45 @@ async function mountAdminsView() {
   return { wrapper, router: memoryRouter };
 }
 
+function findModalCancel(wrapper) {
+  return wrapper
+    .find('.app-modal')
+    .findAll('button')
+    .find(function isCancel(button) {
+      return button.text().trim() === 'Cancel·lar';
+    });
+}
+
+function findModalConfirm(wrapper) {
+  return wrapper
+    .find('.app-modal')
+    .findAll('button')
+    .find(function isConfirm(button) {
+      if (button.classes().includes('app-modal__close')) {
+        return false;
+      }
+      const text = button.text().trim();
+      return text !== '×' && text !== 'Cancel·lar';
+    });
+}
+
+async function openDeleteModal(wrapper, index = 1) {
+  await wrapper.findAll('.admins-list__delete')[index].trigger('click');
+  await flushPromises();
+}
+
+async function pressEscape(wrapper) {
+  const dialog = wrapper.find('.app-modal__dialog');
+  if (dialog.exists()) {
+    await dialog.trigger('keydown', { key: 'Escape' });
+    await flushPromises();
+  }
+  if (wrapper.find('.app-modal').exists()) {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await flushPromises();
+  }
+}
+
 beforeEach(function resetBrowserState() {
   localStorage.clear();
 });
@@ -170,13 +209,9 @@ describe('T002 vista de administradores', function describeAdminsView() {
     expect(wrapper.text()).toContain('nou@example.com');
   });
 
-  it('T002-elimina un administrador només després de confirmar', async function deletesAdminWithConfirmation() {
+  it('T002-el borrado abre un modal con el email i confirmar elimina l’administrador', async function deletesAdminWithModal() {
     setSession();
     let admins = [ownAdmin, otherAdmin];
-    const confirmMock = vi.fn(function confirmDelete() {
-      return false;
-    });
-    vi.stubGlobal('confirm', confirmMock);
     const fetchMock = vi.fn(async function mockFetch(url, options) {
       const path = apiPath(url);
       if (path === '/admins' && (!options?.method || options.method === 'GET')) {
@@ -193,32 +228,107 @@ describe('T002 vista de administradores', function describeAdminsView() {
     vi.stubGlobal('fetch', fetchMock);
 
     const { wrapper } = await mountAdminsView();
-    const otherDeleteButton = wrapper.findAll('.admins-list__delete')[1];
+    expect(wrapper.find('.app-modal').exists()).toBe(false);
 
-    await otherDeleteButton.trigger('click');
+    await openDeleteModal(wrapper);
+
+    const modal = wrapper.find('.app-modal');
+    expect(modal.exists()).toBe(true);
+    expect(modal.attributes('role')).toBe('dialog');
+    expect(modal.attributes('aria-modal')).toBe('true');
+    expect(modal.find('.app-modal__dialog').exists()).toBe(true);
+    expect(modal.find('.app-modal__title').exists()).toBe(true);
+    expect(modal.text()).toContain('altre@example.com');
+    expect(
+      fetchMock.mock.calls.filter(function isDelete(call) {
+        return call[1]?.method === 'DELETE';
+      }),
+    ).toHaveLength(0);
+
+    const confirmButton = findModalConfirm(wrapper);
+    expect(confirmButton).toBeDefined();
+    await confirmButton.trigger('click');
     await flushPromises();
 
-    expect(confirmMock).toHaveBeenCalledTimes(1);
-    expect(confirmMock.mock.calls[0][0]).toContain('altre@example.com');
+    const deleteCall = fetchMock.mock.calls.find(function findDelete(call) {
+      return call[1]?.method === 'DELETE';
+    });
+    expect(deleteCall).toBeDefined();
+    expect(apiPath(deleteCall[0])).toBe('/admins/u-other');
+    expect(deleteCall[1].headers.Authorization).toBe('Bearer jwt-admin');
+    expect(wrapper.find('.app-modal').exists()).toBe(false);
+    expect(wrapper.findAll('.admins-list__item')).toHaveLength(1);
+    expect(wrapper.text()).not.toContain('altre@example.com');
+  });
+
+  it('T002-Cancel·lar tanca el modal de borrado i no crida la API', async function cancelsAdminDelete() {
+    setSession();
+    const fetchMock = vi.fn(async function mockFetch(url, options) {
+      const path = apiPath(url);
+      if (path === '/admins' && (!options?.method || options.method === 'GET')) {
+        return jsonResponse([ownAdmin, otherAdmin]);
+      }
+      return jsonResponse({}, 404);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { wrapper } = await mountAdminsView();
+    await openDeleteModal(wrapper);
+
+    const cancelButton = findModalCancel(wrapper);
+    expect(cancelButton).toBeDefined();
+    await cancelButton.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('.app-modal').exists()).toBe(false);
     expect(
       fetchMock.mock.calls.filter(function isDelete(call) {
         return call[1]?.method === 'DELETE';
       }),
     ).toHaveLength(0);
     expect(wrapper.findAll('.admins-list__item')).toHaveLength(2);
+  });
 
-    confirmMock.mockReturnValue(true);
-    await otherDeleteButton.trigger('click');
-    await flushPromises();
-
-    expect(confirmMock).toHaveBeenCalledTimes(2);
-    const deleteCall = fetchMock.mock.calls.find(function findDelete(call) {
-      return call[1]?.method === 'DELETE';
+  it('T002-el modal de borrado es tanca amb ×, clic a l’overlay i Escape', async function closesAdminModal() {
+    setSession();
+    const fetchMock = vi.fn(async function mockFetch(url, options) {
+      const path = apiPath(url);
+      if (path === '/admins' && (!options?.method || options.method === 'GET')) {
+        return jsonResponse([ownAdmin, otherAdmin]);
+      }
+      return jsonResponse({}, 404);
     });
-    expect(apiPath(deleteCall[0])).toBe('/admins/u-other');
-    expect(deleteCall[1].headers.Authorization).toBe('Bearer jwt-admin');
-    expect(wrapper.findAll('.admins-list__item')).toHaveLength(1);
-    expect(wrapper.text()).not.toContain('altre@example.com');
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { wrapper } = await mountAdminsView();
+
+    await openDeleteModal(wrapper);
+    const closeButton = wrapper.find('.app-modal__close');
+    expect(closeButton.exists()).toBe(true);
+    expect(closeButton.attributes('aria-label')).toBe('Tancar');
+    expect(closeButton.text()).toContain('×');
+    await closeButton.trigger('click');
+    await flushPromises();
+    expect(wrapper.find('.app-modal').exists()).toBe(false);
+
+    await openDeleteModal(wrapper);
+    await wrapper.find('.app-modal').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('.app-modal').exists()).toBe(false);
+
+    await openDeleteModal(wrapper);
+    await wrapper.find('.app-modal__dialog').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('.app-modal').exists()).toBe(true);
+
+    await pressEscape(wrapper);
+    expect(wrapper.find('.app-modal').exists()).toBe(false);
+
+    expect(
+      fetchMock.mock.calls.filter(function isDelete(call) {
+        return call[1]?.method === 'DELETE';
+      }),
+    ).toHaveLength(0);
   });
 
   it('T002-deshabilita el botó d’eliminar del propi administrador', async function disablesOwnDelete() {
@@ -239,8 +349,6 @@ describe('T002 vista de administradores', function describeAdminsView() {
 
   it('T002-tradueix els errors nous al català en crear i eliminar', async function translatesNewErrors() {
     setSession();
-    let deleteCode = 'CANNOT_DELETE_SELF';
-    const deleteMessage = 'Cannot delete your own administrator account';
     const fetchMock = vi.fn(async function mockFetch(url, options) {
       const path = apiPath(url);
       if (path === '/admins' && (!options?.method || options.method === 'GET')) {
@@ -252,18 +360,9 @@ describe('T002 vista de administradores', function describeAdminsView() {
           409,
         );
       }
-      if (path === '/admins/u-other' && options.method === 'DELETE') {
-        return jsonResponse(
-          { error: { code: deleteCode, message: deleteMessage } },
-          409,
-        );
-      }
       return jsonResponse({}, 404);
     });
     vi.stubGlobal('fetch', fetchMock);
-    vi.stubGlobal('confirm', vi.fn(function confirmDelete() {
-      return true;
-    }));
 
     const { wrapper } = await mountAdminsView();
 
@@ -271,19 +370,47 @@ describe('T002 vista de administradores', function describeAdminsView() {
     await wrapper.find('#admin-password').setValue('contrasenya-llarga');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
-    expect(wrapper.find('[role="alert"]').text()).toBe(
-      'Ja existeix un administrador amb aquest correu electrònic.',
-    );
+    expect(wrapper.text()).toContain('Ja existeix un administrador amb aquest correu electrònic.');
 
-    await wrapper.findAll('.admins-list__delete')[1].trigger('click');
-    await flushPromises();
-    expect(wrapper.find('[role="alert"]').text()).toBe('No pots eliminar el teu propi compte.');
+    const deleteScenarios = [
+      {
+        code: 'CANNOT_DELETE_SELF',
+        message: 'Cannot delete your own administrator account',
+        expected: 'No pots eliminar el teu propi compte.',
+      },
+      {
+        code: 'LAST_ADMIN',
+        message: 'Cannot delete the last administrator',
+        expected: 'No pots eliminar l’últim administrador.',
+      },
+    ];
 
-    deleteCode = 'LAST_ADMIN';
-    await wrapper.findAll('.admins-list__delete')[1].trigger('click');
-    await flushPromises();
-    expect(wrapper.find('[role="alert"]').text()).toBe(
-      'No pots eliminar l’últim administrador.',
-    );
+    for (const scenario of deleteScenarios) {
+      setSession();
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async function mockFetch(url, options) {
+          const path = apiPath(url);
+          if (path === '/admins' && (!options?.method || options.method === 'GET')) {
+            return jsonResponse([ownAdmin, otherAdmin]);
+          }
+          if (path === '/admins/u-other' && options.method === 'DELETE') {
+            return jsonResponse(
+              { error: { code: scenario.code, message: scenario.message } },
+              409,
+            );
+          }
+          return jsonResponse({}, 404);
+        }),
+      );
+
+      const mounted = await mountAdminsView();
+      await openDeleteModal(mounted.wrapper);
+      await findModalConfirm(mounted.wrapper).trigger('click');
+      await flushPromises();
+
+      expect(mounted.wrapper.text()).toContain(scenario.expected);
+      mounted.wrapper.unmount();
+    }
   });
 });
