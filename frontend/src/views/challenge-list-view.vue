@@ -17,97 +17,100 @@ onMounted(function loadChallengesOnMount() {
 function applyHashtagFilter() {
   challengesStore.fetchChallenges(hashtagFilter.value);
 }
+
+function resetFilter() {
+  hashtagFilter.value = '';
+  challengesStore.fetchChallenges('');
+}
 </script>
 
 <template>
-  <section class="challenge-list-view page">
-    <header class="challenge-page-header">
-      <div class="challenge-page-heading">
-        <h2 class="challenge-page-title">Reptes</h2>
-        <p class="challenge-page-subtitle">
-          Reptes de vídeo a YouTube per a formats monodosis i materials d'envasat. Selecciona un
-          repte per consultar la classificació per visites.
-        </p>
-      </div>
-      <RouterLink
-        v-if="authStore.isAdmin"
-        to="/challenges/new"
-        class="btn btn-primary challenge-create-link"
-      >Crear repte<svg class="challenge-create-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-      </svg></RouterLink>
-    </header>
-
-    <form class="challenge-filter card" @submit.prevent="applyHashtagFilter">
-      <div class="field challenge-filter-field">
-        <label for="hashtag-filter">Filtrar per hashtag</label>
-        <div class="challenge-input-wrap">
-          <svg class="challenge-input-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path
-              d="M3 3h6l8 8-6 6-8-8V3Z"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-            />
-            <circle cx="7" cy="7" r="1.25" fill="currentColor" />
-          </svg>
-          <input
-            id="hashtag-filter"
-            v-model="hashtagFilter"
-            class="input"
-            type="text"
-            placeholder="Ex. #SachetSensePlàstic"
-          />
+  <main class="page-shell challenge-list-view">
+    <section class="challenge-page-header">
+      <div class="challenge-page-header__row">
+        <div class="challenge-page-heading">
+          <h1 class="challenge-page-title">Reptes</h1>
+          <p class="challenge-page-subtitle">
+            Reptes de vídeo a YouTube per a formats monodosis i materials d'envasat. Selecciona un
+            repte per consultar la classificació per visites.
+          </p>
         </div>
+        <RouterLink
+          v-if="authStore.isAdmin"
+          to="/challenges/new"
+          class="ds-btn ds-btn--primary challenge-create-link"
+        ><span class="icon icon--20" data-icon="add" aria-hidden="true"></span>Crear repte</RouterLink>
       </div>
-      <button type="submit" class="btn btn-secondary challenge-submit">Filtrar<svg
-        class="challenge-filter-icon"
-        viewBox="0 0 20 20"
+
+      <form class="ds-card challenge-filter" @submit.prevent="applyHashtagFilter">
+        <div class="ds-field challenge-filter__field">
+          <label class="ds-label ds-label--sm" for="hashtag-filter">Filtrar per hashtag</label>
+          <div class="ds-input-wrap">
+            <span class="icon icon--20 ds-input-icon" data-icon="tag" aria-hidden="true"></span>
+            <input
+              id="hashtag-filter"
+              v-model="hashtagFilter"
+              class="ds-input ds-input--soft"
+              type="text"
+              placeholder="Ex. #SachetSensePlàstic"
+            />
+          </div>
+        </div>
+        <button type="submit" class="ds-btn ds-btn--primary challenge-filter__submit">
+          <span class="icon icon--18" data-icon="filter_list" aria-hidden="true"></span>
+          <span>Filtrar</span>
+        </button>
+      </form>
+    </section>
+
+    <div v-if="challengesStore.error" class="ds-alert ds-alert--error">
+      <span class="icon icon--22" data-icon="error" aria-hidden="true"></span>
+      <div class="ds-alert__content">
+        <h2 class="ds-alert__title">Error en carregar els reptes</h2>
+        <p role="alert">{{ challengesStore.error }}</p>
+      </div>
+    </div>
+
+    <section v-else-if="challengesStore.loading" class="ds-skeleton-grid" aria-busy="true">
+      <div v-for="item in 3" :key="item" class="ds-skeleton-card">
+        <div class="ds-skeleton-block challenge-skeleton__art"></div>
+        <div class="ds-skeleton-block challenge-skeleton__title"></div>
+        <div class="ds-skeleton-block challenge-skeleton__line"></div>
+      </div>
+      <p class="sr-only">Carregant reptes...</p>
+    </section>
+
+    <section v-else-if="challengesStore.challenges.length === 0" class="ds-card ds-empty challenge-empty">
+      <svg
+        class="ds-empty__icon"
+        width="48"
+        height="60"
+        viewBox="0 0 48 60"
         fill="none"
         aria-hidden="true"
       >
-        <path d="M3 5h14M5 10h10M7 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-      </svg></button>
-    </form>
-
-    <p v-if="challengesStore.error" class="error-message" role="alert">{{ challengesStore.error }}</p>
-    <div v-else-if="challengesStore.loading" class="challenge-grid" aria-busy="true">
-      <div class="challenge-skeleton card">
-        <span class="challenge-skeleton-line challenge-skeleton-chip"></span>
-        <span class="challenge-skeleton-line challenge-skeleton-title"></span>
-        <span class="challenge-skeleton-line challenge-skeleton-date"></span>
-        <span class="challenge-skeleton-line challenge-skeleton-link"></span>
-      </div>
-      <div class="challenge-skeleton card">
-        <span class="challenge-skeleton-line challenge-skeleton-chip-short"></span>
-        <span class="challenge-skeleton-line challenge-skeleton-title-short"></span>
-        <span class="challenge-skeleton-line challenge-skeleton-date"></span>
-        <span class="challenge-skeleton-line challenge-skeleton-link"></span>
-      </div>
-      <div class="challenge-skeleton card">
-        <span class="challenge-skeleton-line challenge-skeleton-chip"></span>
-        <span class="challenge-skeleton-line challenge-skeleton-title-long"></span>
-        <span class="challenge-skeleton-line challenge-skeleton-date"></span>
-        <span class="challenge-skeleton-line challenge-skeleton-link"></span>
-      </div>
-      <p class="sr-only">Carregant reptes...</p>
-    </div>
-    <div v-else-if="challengesStore.challenges.length === 0" class="challenge-empty card">
-      <svg class="challenge-empty-icon" width="48" height="60" viewBox="0 0 48 60" fill="none" aria-hidden="true">
-        <rect x="2" y="2" width="44" height="56" rx="8" stroke="currentColor" stroke-width="2" />
-        <line x1="8" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        <line x1="18" y1="10" x2="24" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        <line x1="28" y1="10" x2="34" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        <line x1="38" y1="10" x2="40" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        <line x1="2" y1="16" x2="46" y2="16" stroke="currentColor" stroke-width="1.5" />
+        <rect x="2" y="2" width="44" height="56" rx="8" stroke="currentColor" stroke-width="2"></rect>
+        <line x1="8" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+        <line x1="18" y1="10" x2="24" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+        <line x1="28" y1="10" x2="34" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+        <line x1="38" y1="10" x2="40" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+        <line x1="2" y1="16" x2="46" y2="16" stroke="currentColor" stroke-width="1.5"></line>
       </svg>
-      <h3 class="challenge-empty-title">Cap repte disponible</h3>
-      <p class="challenge-empty-text">No hi ha reptes.</p>
-    </div>
-    <ul v-else class="challenge-list challenge-grid">
-      <li v-for="challenge in challengesStore.challenges" :key="challenge.challengeId">
-        <ChallengeCard :challenge="challenge" />
+      <h2 class="ds-empty__title">Cap repte disponible</h2>
+      <p class="ds-empty__text">
+        No s'ha trobat cap repte actiu amb aquest criteri de cerca. Prova un altre hashtag o torna a
+        mostrar tots els reptes.
+      </p>
+      <button type="button" class="ds-btn ds-btn--outline challenge-empty__btn" @click="resetFilter">
+        Mostrar tots els reptes
+      </button>
+      <p class="sr-only">No hi ha reptes.</p>
+    </section>
+
+    <ul v-else class="challenge-grid challenge-list">
+      <li v-for="(challenge, index) in challengesStore.challenges" :key="challenge.challengeId">
+        <ChallengeCard :challenge="challenge" :index="index" />
       </li>
     </ul>
-  </section>
+  </main>
 </template>
