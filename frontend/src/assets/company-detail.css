@@ -1,0 +1,210 @@
+/*=====================
+   ESTRUCTURA DE LA PÀGINA
+  =====================*/
+
+.company-detail-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/*=====================
+   CAPÇALERA DE L'EMPRESA
+  =====================*/
+
+.company-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.company-header__identity {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.company-header__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.company-header__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.company-header__text {
+  min-width: 0;
+}
+
+.company-header__name {
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.company-header__handle {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.company-header__description {
+  margin-top: var(--space-xs);
+  color: var(--on-surface-variant);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.company-header__wins {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.company-header__wins-value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+/*=====================
+   TARGETES DE RETES
+  =====================*/
+
+.company-challenges {
+  padding-bottom: var(--space-lg);
+}
+
+.company-challenges__title {
+  padding: var(--space-lg) var(--space-xl);
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.company-challenges__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-md);
+  padding: 0 var(--space-xl);
+}
+
+.challenge-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  text-decoration: none;
+}
+
+.challenge-card:hover {
+  border-color: var(--primary);
+}
+
+.challenge-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.challenge-card__hashtag {
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.challenge-card__material,
+.challenge-card__date {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.challenge-card__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  margin-top: auto;
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/*=====================
+   ENLLAÇ DE LA TARGETA
+  =====================*/
+
+.company-card__name a {
+  color: inherit;
+}
+
+/*=====================
+   MÒBIL
+  =====================*/
+
+@media (max-width: 640px) {
+  .company-header {
+    padding: var(--space-lg);
+  }
+
+  .company-header__avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 18px;
+  }
+
+  .company-header__wins {
+    width: 100%;
+  }
+
+  .company-challenges__title,
+  .company-challenges__grid {
+    padding-left: var(--space-lg);
+    padding-right: var(--space-lg);
+  }
+}
