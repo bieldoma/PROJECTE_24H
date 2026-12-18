@@ -68,7 +68,7 @@ En las tareas de código el orquestador encarga implementador (código y commit)
 | ID | Descripción | Subagente | Spec | Criterio de aceptación | Estado |
 | --- | --- | --- | --- | --- | --- |
 | T001 | Backend: vídeos de un reto. | implementador (tester + revisor) | [001](specs/001_challenge-videos.md) | `GET /api/challenges/:id/videos` público con `companyName`, orden y 404. | hecha |
-| T002 | Backend: guardar ganador al pasar la fecha de fin. | implementador (tester + revisor) | [002](specs/002_guardar-ganador.md) | Reto terminado guarda `winner` una vez; `GET` y ranking lo devuelven. | pendiente |
+| T002 | Backend: guardar ganador al pasar la fecha de fin. | implementador (tester + revisor) | [002](specs/002_guardar-ganador.md) | Reto terminado guarda `winner` una vez; `GET` y ranking lo devuelven. | reabierta (intento 1 de 3) |
 | T003 | Backend: detalle de empresa con retos y victorias. | implementador (tester + revisor) | [003](specs/003_detalle-empresa.md) | `GET /api/companies/:id/detail` con `challenges`, `won`, `wins` y 404. | pendiente |
 | T004 | Backend: dashboard y montaje de la ruta en `index.js`. | implementador (tester + revisor) | [004](specs/004_dashboard.md) | `GET /api/dashboard` solo admin con contadores y listas. | pendiente |
 | T005 | Frontend: vista detalle de reto con vídeos y ganador. | implementador (tester + revisor) | [005](specs/005_frontend-detalle-reto.md) | Ruta `/challenges/:id/videos`, vídeos, enlaces, ganador y Cercar admin. | pendiente |
