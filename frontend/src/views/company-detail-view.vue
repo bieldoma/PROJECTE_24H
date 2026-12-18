@@ -285,7 +285,7 @@ function formatEndDate(endDate) {
         Cancel·lar
       </button>
       <button type="submit" form="company-edit-form" class="ds-btn ds-btn--primary">
-        Guardar
+        Desar canvis
       </button>
     </template>
   </app-modal>

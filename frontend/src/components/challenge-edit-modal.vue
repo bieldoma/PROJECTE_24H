@@ -81,7 +81,7 @@ async function handleSave() {
 
     <template #footer>
       <button type="button" class="ds-btn ds-btn--outline" @click="$emit('close')">Cancel·lar</button>
-      <button type="submit" form="challenge-edit-modal-form" class="ds-btn ds-btn--primary">Guardar</button>
+      <button type="submit" form="challenge-edit-modal-form" class="ds-btn ds-btn--primary">Desar canvis</button>
     </template>
   </app-modal>
 </template>
