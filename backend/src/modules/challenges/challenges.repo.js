@@ -42,3 +42,19 @@ export function updateLastSearchAt(challengeId, lastSearchAt) {
 
   return challenge;
 }
+
+export function updateChallengeWinner(challengeId, winner) {
+  const challenges = listChallenges();
+  const challenge = challenges.find(function matchesId(item) {
+    return item.challengeId === challengeId;
+  });
+
+  if (challenge === undefined) {
+    return null;
+  }
+
+  challenge.winner = winner;
+  writeJson(CHALLENGES_FILE, challenges);
+
+  return challenge;
+}

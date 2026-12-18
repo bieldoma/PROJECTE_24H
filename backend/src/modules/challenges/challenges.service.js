@@ -5,7 +5,12 @@ import { findCompanyById } from '../companies/companies.repo.js';
 import { listMaterials } from '../materials/materials.repo.js';
 import { listVideosByChallenge } from '../youtube/videos.repo.js';
 import { searchForChallenge } from '../youtube/youtube.service.js';
-import { createChallenge, findChallengeById, listChallenges } from './challenges.repo.js';
+import {
+  createChallenge,
+  findChallengeById,
+  listChallenges,
+  updateChallengeWinner,
+} from './challenges.repo.js';
 
 //=====================
 // SERVICIO DE RETOS
@@ -58,8 +63,12 @@ export function getChallenges(hashtagFilter) {
     });
   }
 
-  return filteredChallenges.sort(function compareByCreatedAt(first, second) {
+  const sortedChallenges = filteredChallenges.sort(function compareByCreatedAt(first, second) {
     return second.createdAt.localeCompare(first.createdAt);
+  });
+
+  return sortedChallenges.map(function resolveWinner(challenge) {
+    return saveWinnerIfFinished(challenge);
   });
 }
 
@@ -70,7 +79,7 @@ export function getChallengeById(challengeId) {
     throw new HttpError(404, 'NOT_FOUND', 'Challenge not found');
   }
 
-  return challenge;
+  return saveWinnerIfFinished(challenge);
 }
 
 export async function searchChallenge(challengeId) {
@@ -82,36 +91,7 @@ export async function searchChallenge(challengeId) {
 export function getRanking(challengeId) {
   getChallengeById(challengeId);
 
-  const videos = listVideosByChallenge(challengeId);
-  const entriesByCompany = new Map();
-
-  for (const video of videos) {
-    const companyId = video.companyId;
-    let entry = entriesByCompany.get(companyId);
-
-    if (entry === undefined) {
-      const company = findCompanyById(companyId);
-      entry = {
-        companyId,
-        name: company?.name ?? '',
-        handle: company?.handle ?? '',
-        thumbnailUrl: company?.thumbnailUrl ?? '',
-        totalViews: 0,
-        totalLikes: 0,
-        videoCount: 0,
-      };
-      entriesByCompany.set(companyId, entry);
-    }
-
-    entry.totalViews += readCount(video.views);
-    entry.totalLikes += readCount(video.likes);
-    entry.videoCount += 1;
-  }
-
-  const entries = [...entriesByCompany.values()];
-  entries.sort(compareRanking);
-
-  return entries.map(function addPosition(entry, index) {
+  return collectRankingEntries(challengeId).map(function addPosition(entry, index) {
     return {
       position: index + 1,
       companyId: entry.companyId,
@@ -156,6 +136,72 @@ export function getChallengeVideos(challengeId) {
 //=====================
 // FUNCIONES AUXILIARES
 //=====================
+
+// Fija el ganador de forma perezosa la primera vez que se lee un reto acabado con vídeos.
+function saveWinnerIfFinished(challenge) {
+  const currentWinner = challenge.winner;
+  if (currentWinner !== undefined && currentWinner !== null) {
+    return challenge;
+  }
+
+  const endTime = new Date(challenge.endDate).getTime();
+  const isFinished = Number.isFinite(endTime) && endTime <= Date.now();
+  if (!isFinished) {
+    return challenge;
+  }
+
+  const rankingEntries = collectRankingEntries(challenge.challengeId);
+  if (rankingEntries.length === 0) {
+    return challenge;
+  }
+
+  const firstEntry = rankingEntries[0];
+  const winner = {
+    companyId: firstEntry.companyId,
+    name: firstEntry.name,
+    handle: firstEntry.handle,
+    thumbnailUrl: firstEntry.thumbnailUrl,
+    totalViews: firstEntry.totalViews,
+    totalLikes: firstEntry.totalLikes,
+    videoCount: firstEntry.videoCount,
+    savedAt: new Date().toISOString(),
+  };
+
+  return updateChallengeWinner(challenge.challengeId, winner);
+}
+
+function collectRankingEntries(challengeId) {
+  const videos = listVideosByChallenge(challengeId);
+  const entriesByCompany = new Map();
+
+  for (const video of videos) {
+    const companyId = video.companyId;
+    let entry = entriesByCompany.get(companyId);
+
+    if (entry === undefined) {
+      const company = findCompanyById(companyId);
+      entry = {
+        companyId,
+        name: company?.name ?? '',
+        handle: company?.handle ?? '',
+        thumbnailUrl: company?.thumbnailUrl ?? '',
+        totalViews: 0,
+        totalLikes: 0,
+        videoCount: 0,
+      };
+      entriesByCompany.set(companyId, entry);
+    }
+
+    entry.totalViews += readCount(video.views);
+    entry.totalLikes += readCount(video.likes);
+    entry.videoCount += 1;
+  }
+
+  const entries = [...entriesByCompany.values()];
+  entries.sort(compareRanking);
+
+  return entries;
+}
 
 // Devuelve null cuando el valor no puede ser un hashtag válido.
 function normalizeHashtag(hashtag) {
