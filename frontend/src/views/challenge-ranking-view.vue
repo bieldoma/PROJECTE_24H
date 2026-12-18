@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import ChallengeDeleteModal from '../components/challenge-delete-modal.vue';
 import { useAuthStore } from '../stores/auth.store.js';
 import { useChallengesStore } from '../stores/challenges.store.js';
 import '../assets/challenge-ranking.css';
@@ -8,12 +9,14 @@ import '../assets/challenge-ranking.css';
 const authStore = useAuthStore();
 const challengesStore = useChallengesStore();
 const route = useRoute();
+const router = useRouter();
 
 const challengeId = String(route?.params?.challengeId ?? '');
 const errorMessage = ref('');
 const searchSummary = ref('');
 const isLoading = ref(false);
 const isSearching = ref(false);
+const showDeleteModal = ref(false);
 
 const currentChallenge = computed(function currentChallengeValue() {
   return challengesStore.currentChallenge;
@@ -88,12 +91,28 @@ async function handleSearch() {
   }
 }
 
+async function handleDeleteDeleted() {
+  showDeleteModal.value = false;
+  await router.push('/challenges');
+}
+
 function buildSearchSummary(result) {
   const videosFound = result?.videosFound ?? 0;
   const newVideos = result?.newVideos ?? 0;
   const newCompanies = result?.newCompanies ?? 0;
 
   return `Cerca finalitzada: ${videosFound} vídeos trobats, ${newVideos} de nous i ${newCompanies} empreses noves.`;
+}
+
+function companyTarget(companyId) {
+  return {
+    path: `/companies/${companyId}`,
+    query: { from: 'challenge', challengeId },
+  };
+}
+
+async function goToCompany(companyId) {
+  await router.push(companyTarget(companyId));
 }
 
 function formatEndDateIso(endDate) {
@@ -124,6 +143,15 @@ function formatEndDateLong(endDate) {
 
     <section v-if="currentChallenge" class="ds-card ranking-hero">
       <div class="ranking-hero__panel">
+        <button
+          v-if="authStore.isAdmin"
+          type="button"
+          class="ds-btn ds-btn--outline ranking-hero__delete"
+          @click="showDeleteModal = true"
+        >
+          Eliminar repte
+        </button>
+
         <div class="ranking-hero__text">
           <div class="ranking-hero__badges">
             <span class="ds-badge ds-badge--mint">{{ currentChallenge.material }}</span>
@@ -153,15 +181,6 @@ function formatEndDateLong(endDate) {
             :disabled="isSearching"
             @click="handleSearch"
           ><span class="icon icon--20" data-icon="search" aria-hidden="true"></span>Cercar</button>
-          <div class="ranking-hero__dosis" aria-hidden="true">
-            <svg width="32" height="40" viewBox="0 0 48 60" fill="none">
-              <rect x="2" y="2" width="44" height="56" rx="8" stroke="currentColor" stroke-width="2.5"></rect>
-              <line x1="9" y1="10" x2="15" y2="10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line>
-              <line x1="20" y1="10" x2="28" y2="10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line>
-              <line x1="33" y1="10" x2="39" y2="10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line>
-              <line x1="2" y1="17" x2="46" y2="17" stroke="currentColor" stroke-width="1.5"></line>
-            </svg>
-          </div>
         </div>
       </div>
 
@@ -226,11 +245,13 @@ function formatEndDateLong(endDate) {
 
     <section v-else-if="ranking.length > 0" class="ranking-content">
       <div class="ranking-podium">
-        <article
+        <RouterLink
           v-for="(entry, index) in podium"
           :key="entry.companyId"
           class="ranking-podium__card"
           :class="'ranking-podium__card--' + (index + 1)"
+          :to="companyTarget(entry.companyId)"
+          :aria-label="`Veure l'empresa ${entry.name}`"
         >
           <div class="ranking-podium__panel">
             <div class="ranking-podium__top">
@@ -249,7 +270,7 @@ function formatEndDateLong(endDate) {
               <span class="ranking-podium__stat-likes">{{ entry.totalLikes }}</span>
             </div>
           </div>
-        </article>
+        </RouterLink>
       </div>
 
       <div class="ds-card ranking-table-card">
@@ -267,11 +288,22 @@ function formatEndDateLong(endDate) {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="entry in ranking" :key="entry.companyId">
+              <tr
+                v-for="entry in ranking"
+                :key="entry.companyId"
+                tabindex="0"
+                @click="goToCompany(entry.companyId)"
+                @keydown.enter="goToCompany(entry.companyId)"
+                @keydown.space.prevent="goToCompany(entry.companyId)"
+              >
                 <td>
                   <span class="rank-number">{{ entry.position }}</span>
                 </td>
-                <td><span class="ranking-company">{{ entry.name }}</span></td>
+                <td>
+                  <RouterLink class="ranking-company" :to="companyTarget(entry.companyId)" @click.stop>
+                    {{ entry.name }}
+                  </RouterLink>
+                </td>
                 <td class="num-col"><span class="ranking-views">{{ entry.totalViews }}</span></td>
                 <td class="num-col"><span class="ranking-likes">{{ entry.totalLikes }}</span></td>
                 <td class="num-col"><span class="ranking-videos">{{ entry.videoCount }}</span></td>
@@ -298,5 +330,12 @@ function formatEndDateLong(endDate) {
       </p>
       <p class="sr-only">No hi ha vídeos.</p>
     </section>
+
+    <ChallengeDeleteModal
+      v-if="showDeleteModal && currentChallenge"
+      :challenge="currentChallenge"
+      @close="showDeleteModal = false"
+      @deleted="handleDeleteDeleted"
+    />
   </main>
 </template>
