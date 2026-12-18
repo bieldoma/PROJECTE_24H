@@ -10,7 +10,7 @@ import DashboardView from '../views/dashboard-view.vue';
 import LoginView from '../views/login-view.vue';
 
 export const routes = [
-  { path: '/', redirect: '/challenges' },
+  { path: '/', redirect: '/login' },
   { path: '/challenges', name: 'challenges', component: ChallengeListView },
   { path: '/companies', name: 'companies', component: CompanyListView },
   {

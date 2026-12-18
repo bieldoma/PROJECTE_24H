@@ -1,23 +1,59 @@
 <script setup>
-import '../assets/challenge-create.css';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useChallengesStore } from '../stores/challenges.store.js';
+import '../assets/challenge-create.css';
 
 const challengesStore = useChallengesStore();
 const router = useRouter();
 
-const hashtag = ref('');
-const endDate = ref('');
+const hashtag = ref('#SachetMonomaterial');
+const endDate = ref('2026-06-30');
 const material = ref('');
 const errorMessage = ref('');
+const hashtagError = ref(false);
+const isSubmitting = ref(false);
 
-onMounted(function loadMaterialsOnMount() {
-  challengesStore.fetchMaterials();
+onMounted(async function loadMaterialsOnMount() {
+  await challengesStore.fetchMaterials();
+  if (!material.value && challengesStore.materials.length > 0) {
+    material.value = challengesStore.materials[0];
+  }
 });
+
+const previewHashtag = computed(function previewHashtagValue() {
+  return hashtag.value.trim() || '#NouRepte';
+});
+
+const previewMaterial = computed(function previewMaterialValue() {
+  return material.value || 'Film reciclable PP';
+});
+
+const previewDeadline = computed(function previewDeadlineValue() {
+  const parts = String(endDate.value).split('-');
+  if (parts.length === 3 && parts[0].length === 4) {
+    return `${parts[2]}/${parts[1]}/${parts[0].slice(2)}`;
+  }
+  return '--/--/--';
+});
+
+function isValidHashtag() {
+  const value = hashtag.value.trim();
+  return value.startsWith('#') && value.length > 1 && !/\s/.test(value);
+}
 
 async function handleCreateChallenge() {
   errorMessage.value = '';
+  hashtagError.value = false;
+
+  if (!isValidHashtag()) {
+    hashtagError.value = true;
+    errorMessage.value =
+      "No s'ha pogut crear el repte: el hashtag ja existeix o té un format invàlid.";
+    return;
+  }
+
+  isSubmitting.value = true;
 
   try {
     const createdChallenge = await challengesStore.createChallenge({
@@ -28,76 +64,146 @@ async function handleCreateChallenge() {
     await router.push(`/challenges/${createdChallenge.challengeId}`);
   } catch (error) {
     errorMessage.value = error.message;
+  } finally {
+    isSubmitting.value = false;
   }
 }
 </script>
 
 <template>
-  <section class="page challenge-create-view">
-    <div class="challenge-create-shell">
-      <RouterLink class="back-link" to="/challenges">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z" />
-        </svg>
+  <main class="page-shell challenge-create-view">
+    <div>
+      <RouterLink class="back-pill" to="/challenges">
+        <span class="icon icon--18" data-icon="arrow_back" aria-hidden="true"></span>
         <span>Tornar a Reptes</span>
       </RouterLink>
+    </div>
 
-      <section class="card challenge-create-card">
+    <div class="challenge-create-layout">
+      <section class="ds-card challenge-create-card">
         <header class="challenge-create-header">
-          <span class="badge">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
-            </svg>
+          <span class="challenge-create-role">
+            <span class="icon icon--16" data-icon="admin_panel_settings" aria-hidden="true"></span>
             <span>Acció d'administrador</span>
           </span>
-          <h1>Crear repte</h1>
+          <h1 class="challenge-create-title">Crear repte</h1>
           <p class="challenge-create-intro">
-            Defineix el hashtag oficial, la data límit de participació i el material associat al repte.
+            Defineix el hashtag oficial, la data límit de participació i el material associat al
+            repte.
           </p>
         </header>
 
+        <div v-if="errorMessage" class="ds-alert ds-alert--error">
+          <span class="icon icon--20" data-icon="error" aria-hidden="true"></span>
+          <span role="alert">{{ errorMessage }}</span>
+        </div>
+
         <form class="challenge-create-form" @submit.prevent="handleCreateChallenge">
-          <div class="field">
-            <label for="challenge-hashtag">
-              <svg class="field-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M20 10V8h-4V4h-2v4h-4V4H8v4H4v2h4v4H4v2h4v4h2v-4h4v4h2v-4h4v-2h-4v-4h4zm-6 4h-4v-4h4v4z" />
-              </svg>
-              <span>Hashtag</span>
-            </label>
-            <input id="challenge-hashtag" v-model="hashtag" class="input" type="text" placeholder="#ExempleRepte" required />
+          <div class="ds-field">
+            <label class="ds-label" for="challenge-hashtag">Hashtag</label>
+            <div class="ds-input-wrap">
+              <span class="icon icon--20 ds-input-icon" data-icon="tag" aria-hidden="true"></span>
+              <input
+                id="challenge-hashtag"
+                v-model="hashtag"
+                class="ds-input ds-input--soft"
+                :class="{ 'ds-input--invalid': hashtagError }"
+                type="text"
+                placeholder="#ExempleRepte"
+                aria-describedby="hashtag-hint"
+                required
+              />
+            </div>
+            <span id="hashtag-hint" class="ds-hint">Ha de començar per # i no contenir espais.</span>
+            <span v-if="hashtagError" class="challenge-field-error" role="alert"
+              >Introdueix un hashtag vàlid sense espais.</span
+            >
           </div>
 
-          <div class="field">
-            <label for="challenge-end-date">
-              <svg class="field-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z" />
-              </svg>
-              <span>Data límit</span>
-            </label>
-            <input id="challenge-end-date" v-model="endDate" class="input" type="date" required />
+          <div class="ds-field">
+            <label class="ds-label" for="challenge-end-date">Data límit</label>
+            <input
+              id="challenge-end-date"
+              v-model="endDate"
+              class="ds-input ds-input--soft challenge-create-date"
+              type="date"
+              required
+            />
           </div>
 
-          <div class="field">
-            <label for="challenge-material">
-              <svg class="field-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="m12 2-10 5 10 5 10-5-10-5zm0 7.53L4.53 7 12 4.47 19.47 7 12 9.53zM2 17l10 5 10-5-10-5-10 5zm2-.53 8 4 8-4-8-4-8 4z" />
-              </svg>
-              <span>Material</span>
-            </label>
-            <select id="challenge-material" v-model="material" class="select" required>
+          <div class="ds-field">
+            <label class="ds-label" for="challenge-material">Material</label>
+            <select id="challenge-material" v-model="material" class="ds-select" required>
               <option value="" disabled>Tria un material</option>
-              <option v-for="item in challengesStore.materials" :key="item" :value="item">{{ item }}</option>
+              <option v-for="item in challengesStore.materials" :key="item" :value="item">
+                {{ item }}
+              </option>
             </select>
           </div>
 
           <div class="challenge-create-actions">
-            <RouterLink class="btn btn-secondary" to="/challenges">Cancel·lar</RouterLink>
-            <button class="btn btn-primary" type="submit">Crear repte</button>
+            <RouterLink class="ds-btn ds-btn--outline" to="/challenges">Cancel·lar</RouterLink>
+            <button type="submit" class="ds-btn ds-btn--primary" :disabled="isSubmitting">
+              <span class="icon icon--18" data-icon="add" aria-hidden="true"></span>
+              {{ isSubmitting ? 'Creant repte...' : 'Crear repte' }}
+            </button>
           </div>
         </form>
-
-        <p v-if="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
       </section>
+
+      <aside class="challenge-preview">
+        <article class="challenge-preview__card">
+          <div class="challenge-preview__header">
+            <span class="challenge-preview__eyebrow">Previsualització a Reptes</span>
+            <span class="ds-badge ds-badge--pill challenge-preview__live">En directe</span>
+          </div>
+
+          <div class="challenge-preview__main">
+            <div class="challenge-preview__art">
+              <div class="challenge-preview__art-top">
+                <span class="challenge-preview__material">{{ previewMaterial }}</span>
+                <span class="challenge-preview__edition">12-24H</span>
+              </div>
+              <div class="challenge-preview__art-bottom">
+                <span class="challenge-preview__brand">Prohima · Monodosis</span>
+                <svg
+                  class="challenge-preview__sachet"
+                  width="32"
+                  height="40"
+                  viewBox="0 0 48 60"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="2" width="44" height="56" rx="8" stroke="currentColor" stroke-width="2.5"></rect>
+                  <line x1="9" y1="10" x2="15" y2="10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line>
+                  <line x1="20" y1="10" x2="28" y2="10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line>
+                  <line x1="33" y1="10" x2="39" y2="10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line>
+                  <line x1="2" y1="17" x2="46" y2="17" stroke="currentColor" stroke-width="1.5"></line>
+                </svg>
+              </div>
+            </div>
+
+            <div class="challenge-preview__text">
+              <h2>{{ previewHashtag }}</h2>
+              <p>Repte actiu per a vídeos a YouTube etiquetats amb aquest hashtag oficial.</p>
+            </div>
+          </div>
+
+          <div class="challenge-preview__footer">
+            <div class="challenge-preview__meta">
+              <span class="challenge-preview__meta-item">
+                <span class="icon icon--16" data-icon="calendar_today" aria-hidden="true"></span>
+                <span>{{ previewDeadline }}</span>
+              </span>
+              <span class="challenge-preview__meta-item">
+                <span class="icon icon--16" data-icon="videocam" aria-hidden="true"></span>
+                <span>0</span>
+              </span>
+            </div>
+            <span class="challenge-preview__pill">Veure classificació</span>
+          </div>
+        </article>
+      </aside>
     </div>
-  </section>
+  </main>
 </template>
