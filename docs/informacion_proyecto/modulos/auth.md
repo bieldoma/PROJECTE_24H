@@ -37,4 +37,4 @@ Público: registro (si falta admin) y login. Admin: `/me` y todo lo marcado como
 
 ## Estado actual
 
-No implementado. Pendiente de tarea en el plan 001.
+Implementado en T004 (plan 001): registro único, login, `/me`, bcrypt, JWT 24h y middleware `requireAdmin`; tests `tests/T004-auth-api.test.js` verdes.

@@ -1,0 +1,96 @@
+/*=====================
+   VISTA D'AUTENTICACIÓ
+ =====================*/
+
+.auth-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.auth-intro {
+  max-width: 720px;
+  padding-left: var(--space-md);
+  border-left: 4px solid var(--teal);
+}
+
+.auth-intro__title {
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.25px;
+  color: var(--navy);
+}
+
+.auth-intro__subtitle {
+  margin-top: var(--space-xs);
+  color: var(--on-surface-variant);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+/* Doble classe per sobreescriure el fons de .card de main.css. */
+.auth-card.auth-card--secondary {
+  background: var(--surface-container-low);
+}
+
+.auth-card__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.auth-card__title {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.15px;
+  color: var(--navy);
+}
+
+.auth-card__desc {
+  color: var(--on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.auth-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: var(--space-xs);
+}
+
+@media (min-width: 900px) {
+  .auth-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-intro__title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .auth-card {
+    padding: var(--space-lg);
+  }
+}

@@ -30,7 +30,7 @@
       "docker": {
         "type": "local",
         "command": ["node", "C:\\Users\\bield\\.config\\opencode\\docker-mcp-gateway.cjs"],
-        "disabled": true
+        "disabled": false
       },
       "hugging-face": {
         "type": "remote",

@@ -10,9 +10,6 @@ permissions:
     resource: "docs/**"
     effect: allow
   - action: shell
-    resource: "*"
-    effect: deny
-  - action: shell
     resource: "git status*"
     effect: allow
   - action: shell

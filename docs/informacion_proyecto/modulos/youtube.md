@@ -9,7 +9,7 @@ Hablar con YouTube Data API v3 y convertir los resultados en empresas y vídeos 
 Cada búsqueda de un reto:
 
 1. `search.list` con `part=snippet`, `type=video`, `q=<hashtag>`, `maxResults=50` (una sola página).
-2. Se descartan los vídeos con `publishedAt` anterior a `createdAt` del reto.
+2. No se filtra por fecha: se incluyen los vídeos relevantes devueltos por la búsqueda.
 3. `videos.list` con `part=snippet,contentDetails,statistics` para título, miniatura, duración, `viewCount` y `likeCount`.
 4. `channels.list` con `part=snippet` para los canales de vídeos nuevos; se crea o actualiza la empresa con `companyId = youtubeChannelId`.
 5. Se insertan los vídeos nuevos (`videoId` + `challengeId`) o se actualizan `views`, `likes` y `fetchedAt` en los existentes. Nunca se duplican.
@@ -42,4 +42,4 @@ Solo se invoca desde una ruta de administrador.
 
 ## Estado actual
 
-No implementado.
+Implementado en T006 (plan 001): cliente inyectable, deduplicación, `isShort`, upserts, `lastSearchAt`, contadores y errores 502/500; tests `tests/T006-youtube-service.test.js` verdes. En el fix `22c4cc5` se eliminó el filtro por fecha de creación para que la búsqueda devuelva vídeos reales del hashtag.

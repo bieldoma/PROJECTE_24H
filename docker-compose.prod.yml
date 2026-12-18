@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    # LOS SECRETOS VIENEN DE .env: nunca se escriben en este archivo.
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+      PORT: "3000"
+    volumes:
+      - ./data:/data
+    expose:
+      - "3000"
+    networks:
+      - app
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - app
+
+# RED DEDICADA: el backend no se publica al exterior, pero sí puede salir a internet (API de YouTube).
+networks:
+  app:
+    driver: bridge

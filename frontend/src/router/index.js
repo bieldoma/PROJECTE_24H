@@ -1,0 +1,44 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '../stores/auth.store.js';
+import ChallengeCreateView from '../views/challenge-create-view.vue';
+import ChallengeListView from '../views/challenge-list-view.vue';
+import ChallengeRankingView from '../views/challenge-ranking-view.vue';
+import CompanyListView from '../views/company-list-view.vue';
+import LoginView from '../views/login-view.vue';
+
+export const routes = [
+  { path: '/', redirect: '/challenges' },
+  { path: '/challenges', name: 'challenges', component: ChallengeListView },
+  { path: '/companies', name: 'companies', component: CompanyListView },
+  {
+    path: '/challenges/new',
+    name: 'challenge-create',
+    component: ChallengeCreateView,
+    meta: { requiresAdmin: true },
+  },
+  {
+    path: '/challenges/:challengeId',
+    name: 'challenge-ranking',
+    component: ChallengeRankingView,
+  },
+  { path: '/login', name: 'login', component: LoginView },
+];
+
+export const router = createRouter({
+  history: createWebHistory(),
+  routes,
+});
+
+// EL GUARD ES SOLO DE INTERFAZ: la autorización real la hace el backend.
+router.beforeEach(function protectAdminRoutes(to) {
+  if (to.meta.requiresAdmin !== true) {
+    return true;
+  }
+  const authStore = useAuthStore();
+  if (authStore.isAdmin) {
+    return true;
+  }
+  return { name: 'login' };
+});
+
+export default router;
