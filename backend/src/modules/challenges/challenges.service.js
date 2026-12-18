@@ -3,12 +3,14 @@ import { HttpError } from '../../config/http-error.js';
 import { isValidDate } from '../../config/validation.js';
 import { findCompanyById } from '../companies/companies.repo.js';
 import { listMaterials } from '../materials/materials.repo.js';
-import { listVideosByChallenge } from '../youtube/videos.repo.js';
+import { deleteVideosByChallenge, listVideosByChallenge } from '../youtube/videos.repo.js';
 import { searchForChallenge } from '../youtube/youtube.service.js';
 import {
   createChallenge,
+  deleteChallenge,
   findChallengeById,
   listChallenges,
+  updateChallenge,
   updateChallengeWinner,
 } from './challenges.repo.js';
 
@@ -17,31 +19,13 @@ import {
 //=====================
 
 export function createChallengeRecord(body, createdBy) {
-  const hashtag = normalizeHashtag(body.hashtag);
-  if (hashtag === null) {
-    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid hashtag');
-  }
-
-  const { endDate, material } = body;
-  if (!isValidDate(endDate)) {
-    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid endDate');
-  }
-
-  // YYYY-MM-DD se compara como texto: mantiene el orden cronológico en UTC.
-  const today = new Date().toISOString().slice(0, 10);
-  if (endDate < today) {
-    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid endDate');
-  }
-
-  if (!listMaterials().includes(material)) {
-    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid material');
-  }
+  const fields = validateChallengeFields(body);
 
   const challenge = {
     challengeId: randomUUID(),
-    hashtag,
-    endDate: `${endDate}T23:59:59.999Z`,
-    material,
+    hashtag: fields.hashtag,
+    endDate: fields.endDate,
+    material: fields.material,
     createdBy,
     createdAt: new Date().toISOString(),
     lastSearchAt: null,
@@ -51,6 +35,36 @@ export function createChallengeRecord(body, createdBy) {
   createChallenge(challenge);
 
   return challenge;
+}
+
+export function updateChallengeRecord(challengeId, body) {
+  // Se lee del repositorio, no de getChallengeById, para conservar winner tal cual está guardado.
+  const currentChallenge = findChallengeById(challengeId);
+  if (currentChallenge === null) {
+    throw new HttpError(404, 'NOT_FOUND', 'Challenge not found');
+  }
+
+  const fields = validateChallengeFields(body);
+
+  const updatedChallenge = {
+    ...currentChallenge,
+    hashtag: fields.hashtag,
+    endDate: fields.endDate,
+    material: fields.material,
+  };
+
+  updateChallenge(updatedChallenge);
+
+  return updatedChallenge;
+}
+
+export function deleteChallengeRecord(challengeId) {
+  if (findChallengeById(challengeId) === null) {
+    throw new HttpError(404, 'NOT_FOUND', 'Challenge not found');
+  }
+
+  deleteVideosByChallenge(challengeId);
+  deleteChallenge(challengeId);
 }
 
 export function getChallenges(hashtagFilter) {
@@ -205,6 +219,35 @@ function collectRankingEntries(challengeId) {
   entries.sort(compareRanking);
 
   return entries;
+}
+
+// Comparte las reglas de creación y edición: devuelve los tres campos ya normalizados.
+function validateChallengeFields(body) {
+  const hashtag = normalizeHashtag(body.hashtag);
+  if (hashtag === null) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid hashtag');
+  }
+
+  const { endDate, material } = body;
+  if (!isValidDate(endDate)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid endDate');
+  }
+
+  // YYYY-MM-DD se compara como texto: mantiene el orden cronológico en UTC.
+  const today = new Date().toISOString().slice(0, 10);
+  if (endDate < today) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid endDate');
+  }
+
+  if (!listMaterials().includes(material)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid material');
+  }
+
+  return {
+    hashtag,
+    endDate: `${endDate}T23:59:59.999Z`,
+    material,
+  };
 }
 
 // Devuelve null cuando el valor no puede ser un hashtag válido.

@@ -33,6 +33,17 @@ export function createVideo(video) {
   return video;
 }
 
+export function deleteVideosByChallenge(challengeId) {
+  const videos = listVideos();
+  const remaining = videos.filter(function keepsOtherChallenges(item) {
+    return item.challengeId !== challengeId;
+  });
+
+  writeJson(VIDEOS_FILE, remaining);
+
+  return videos.length - remaining.length;
+}
+
 export function updateVideoStats(videoId, challengeId, stats) {
   const videos = listVideos();
   const video = videos.find(function matchesVideo(item) {

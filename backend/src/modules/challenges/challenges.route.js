@@ -2,11 +2,13 @@ import { Router } from 'express';
 import { requireAdmin } from '../auth/auth.middleware.js';
 import {
   createChallengeRecord,
+  deleteChallengeRecord,
   getChallengeById,
   getChallengeVideos,
   getChallenges,
   getRanking,
   searchChallenge,
+  updateChallengeRecord,
 } from './challenges.service.js';
 
 //=====================
@@ -20,6 +22,26 @@ challengesRouter.post('/challenges', requireAdmin, function handleCreateChalleng
     const challenge = createChallengeRecord(req.body ?? {}, req.user.userId);
 
     res.status(201).json(challenge);
+  } catch (error) {
+    next(error);
+  }
+});
+
+challengesRouter.put('/challenges/:challengeId', requireAdmin, function handleUpdateChallenge(req, res, next) {
+  try {
+    const challenge = updateChallengeRecord(req.params.challengeId, req.body ?? {});
+
+    res.status(200).json(challenge);
+  } catch (error) {
+    next(error);
+  }
+});
+
+challengesRouter.delete('/challenges/:challengeId', requireAdmin, function handleDeleteChallenge(req, res, next) {
+  try {
+    deleteChallengeRecord(req.params.challengeId);
+
+    res.status(204).end();
   } catch (error) {
     next(error);
   }
