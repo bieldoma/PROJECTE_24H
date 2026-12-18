@@ -6,6 +6,7 @@ import ChallengeListView from '../views/challenge-list-view.vue';
 import ChallengeRankingView from '../views/challenge-ranking-view.vue';
 import CompanyDetailView from '../views/company-detail-view.vue';
 import CompanyListView from '../views/company-list-view.vue';
+import DashboardView from '../views/dashboard-view.vue';
 import LoginView from '../views/login-view.vue';
 
 export const routes = [
@@ -21,6 +22,12 @@ export const routes = [
     path: '/challenges/new',
     name: 'challenge-create',
     component: ChallengeCreateView,
+    meta: { requiresAdmin: true },
+  },
+  {
+    path: '/dashboard',
+    name: 'dashboard',
+    component: DashboardView,
     meta: { requiresAdmin: true },
   },
   {
